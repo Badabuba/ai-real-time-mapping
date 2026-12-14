@@ -1,0 +1,1462 @@
+{
+  "reference_frame_ids": [
+    0,
+    6,
+    12,
+    18,
+    24,
+    30,
+    36,
+    42,
+    48,
+    54,
+    60,
+    66,
+    72,
+    78,
+    84,
+    90,
+    96,
+    102,
+    108,
+    114,
+    120,
+    126,
+    132,
+    138,
+    144,
+    150,
+    156,
+    162,
+    168,
+    174,
+    180,
+    186,
+    192,
+    198
+  ],
+  "runs": [
+    {
+      "run_id": "preview_20261214T191336538102Z",
+      "options": {
+        "interval": 6,
+        "stride": 4,
+        "process_res": 280,
+        "serial": true
+      },
+      "model": {
+        "model": {
+          "repo": "depth-anything/DA3METRIC-LARGE",
+          "revision": "4010e39f3634a45bc60553321fb49fb760bd594e",
+          "checkpoint": "model.safetensors@sha256:bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+          "dtype": "bfloat16"
+        },
+        "environment": {
+          "python": "3.12.8",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "numpy": "1.26.4",
+          "torch": "2.7.1+cu118",
+          "cuda_runtime": "11.8",
+          "depth_anything_3": "0.0.0+git3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+          "huggingface_hub": "0.36.0",
+          "opencv": "4.11.0.86",
+          "pillow": "11.2.1"
+        },
+        "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+        "config": {
+          "repo": "depth-anything/DA3METRIC-LARGE",
+          "revision": "4010e39f3634a45bc60553321fb49fb760bd594e",
+          "device": "cuda",
+          "dtype": "bfloat16",
+          "process_res": 280,
+          "process_res_method": "upper_bound_resize",
+          "seed": 0,
+          "local_files_only": true,
+          "autocast_dtype": "bfloat16",
+          "weights_dtype": "float32",
+          "checkpoint_file": "model.safetensors",
+          "checkpoint_sha256": "bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+          "k_convention": "pixel_centers_integer",
+          "metric_conversion": "raw * mean(fx, fy) / 300 (processed K)",
+          "timing_scope": "one DA3 inference() call (preprocess + forward + postprocess), CUDA-synchronized; image decode excluded"
+        }
+      },
+      "archive_sha256": "a0236d97b8c30cd93b653656d2b6c293ff7c982a4130ef2a1a8beecdb124ef98",
+      "metrics": {
+        "inputs": 200,
+        "tracked_after_bootstrap": 199,
+        "timely_poses": 128,
+        "p50_ms": 15.287366666598246,
+        "p95_ms": 79.49298332532635,
+        "depth_slots": 33,
+        "completed_updates": 33,
+        "update_p95_ms": 83.86823332693893,
+        "voxels": 48316,
+        "model_load_s": 1.708295000004,
+        "bootstrap_s": 0.41349690000060946,
+        "replay_with_drain_s": 6.6498382999998285
+      },
+      "trajectory": {
+        "alignment_mode": "se3",
+        "matched_poses": 197,
+        "input_poses": 199,
+        "max_timestamp_delta_s": 0.02,
+        "association_max_actual_delta_s": 0.007564067840576172,
+        "ate_rmse_m": 0.03215376429778518,
+        "ate_median_m": 0.030615599554617394,
+        "rpe_translation_rmse_m": 0.006141472723659505,
+        "rpe_rotation_rmse_deg": 0.4251076152519203,
+        "rpe_pairs": 196,
+        "rpe_delta": 1,
+        "rpe_delta_unit": "matched_pose_rows",
+        "evaluation_transform": {
+          "scale": 1.0,
+          "R": [
+            [
+              0.09931457801755843,
+              0.6067753763654778,
+              -0.7886445696444797
+            ],
+            [
+              0.9940581692889787,
+              -0.02501380774537379,
+              0.10593708270440665
+            ],
+            [
+              0.04455300958450724,
+              -0.794479673785686,
+              -0.605654255560342
+            ]
+          ],
+          "t": [
+            1.3589767696163522,
+            0.6179318312676083,
+            1.6670161524458553
+          ],
+          "direction": "reference_world = scale * R @ estimate_world + t"
+        },
+        "scale_fitted_for_evaluation": false
+      },
+      "map": {
+        "units": "meters",
+        "estimate_points": 41534,
+        "reference_points": 29185,
+        "voxel_size_m": 0.02,
+        "crop_bounds_m": null,
+        "accuracy_mean_m": 0.0973550087502876,
+        "accuracy_median_m": 0.07414046907561145,
+        "completeness_mean_m": 0.08016411144231086,
+        "completeness_median_m": 0.040742850237284585,
+        "chamfer_l1_m": 0.08875956009629923,
+        "chamfer_definition": "0.5 * (mean estimate-to-reference distance + mean reference-to-estimate distance)",
+        "fscores": [
+          {
+            "threshold_m": 0.02,
+            "precision": 0.17689122164973275,
+            "recall": 0.32372794243618297,
+            "fscore": 0.2287752260713019
+          },
+          {
+            "threshold_m": 0.05,
+            "precision": 0.3774979534838927,
+            "recall": 0.5561075895151619,
+            "fscore": 0.4497177175801041
+          },
+          {
+            "threshold_m": 0.1,
+            "precision": 0.6127509991813935,
+            "recall": 0.7611786876820285,
+            "fscore": 0.6789474103256776
+          }
+        ],
+        "alignment": "none inside map evaluator"
+      },
+      "lost": [],
+      "latency_ms": [
+        8.524,
+        8.453,
+        9.067,
+        9.234,
+        10.123,
+        84.103,
+        59.424,
+        34.879,
+        10.914,
+        9.726,
+        9.612,
+        65.704,
+        40.658,
+        16.115,
+        9.046,
+        8.943,
+        9.243,
+        65.697,
+        40.556,
+        15.287,
+        9.496,
+        9.83,
+        9.125,
+        65.209,
+        40.179,
+        14.474,
+        8.712,
+        9.602,
+        9.601,
+        73.543,
+        48.627,
+        23.339,
+        8.491,
+        9.906,
+        8.341,
+        165.27,
+        140.311,
+        114.901,
+        89.668,
+        64.43,
+        40.059,
+        83.841,
+        58.445,
+        33.233,
+        8.863,
+        8.616,
+        9.487,
+        78.485,
+        53.055,
+        27.562,
+        8.212,
+        9.299,
+        9.285,
+        75.927,
+        50.261,
+        25.134,
+        7.821,
+        8.489,
+        9.152,
+        75.192,
+        50.099,
+        25.317,
+        8.469,
+        9.045,
+        8.299,
+        73.891,
+        47.934,
+        22.7,
+        8.276,
+        11.75,
+        11.213,
+        79.664,
+        54.334,
+        29.425,
+        8.563,
+        9.08,
+        8.911,
+        79.48,
+        54.53,
+        29.526,
+        9.108,
+        8.607,
+        8.496,
+        75.923,
+        50.211,
+        24.786,
+        8.596,
+        9.384,
+        9.498,
+        76.351,
+        51.521,
+        26.308,
+        8.64,
+        9.09,
+        9.387,
+        75.389,
+        50.066,
+        24.153,
+        8.417,
+        10.784,
+        8.997,
+        81.967,
+        56.748,
+        31.026,
+        7.83,
+        8.383,
+        8.212,
+        71.487,
+        46.083,
+        20.606,
+        8.287,
+        8.622,
+        9.045,
+        74.677,
+        49.586,
+        24.611,
+        9.253,
+        8.5,
+        9.229,
+        74.003,
+        48.79,
+        23.886,
+        8.92,
+        8.66,
+        8.813,
+        73.516,
+        48.431,
+        22.91,
+        8.387,
+        8.01,
+        7.877,
+        81.458,
+        57.085,
+        32.109,
+        8.851,
+        9.264,
+        9.775,
+        74.268,
+        48.971,
+        23.475,
+        8.45,
+        8.153,
+        9.959,
+        75.247,
+        49.531,
+        24.054,
+        8.674,
+        8.175,
+        9.744,
+        77.027,
+        51.775,
+        26.278,
+        8.224,
+        8.672,
+        8.428,
+        76.532,
+        51.752,
+        26.8,
+        9.141,
+        8.064,
+        8.338,
+        76.988,
+        51.77,
+        26.166,
+        8.611,
+        8.401,
+        8.868,
+        77.78,
+        52.733,
+        27.604,
+        8.518,
+        8.422,
+        8.928,
+        79.609,
+        54.022,
+        29.509,
+        8.818,
+        9.231,
+        9.192,
+        76.022,
+        50.556,
+        24.981,
+        8.504,
+        9.673,
+        9.323,
+        76.522,
+        51.282,
+        25.897,
+        8.749,
+        8.502,
+        9.15,
+        75.757,
+        50.402,
+        24.798,
+        8.379,
+        8.497,
+        8.844,
+        75.044,
+        49.713
+      ],
+      "updates": [
+        {
+          "frame_id": 6,
+          "ready_ms": 84.01733332721051
+        },
+        {
+          "frame_id": 12,
+          "ready_ms": 65.64163332222961
+        },
+        {
+          "frame_id": 18,
+          "ready_ms": 65.63543333322741
+        },
+        {
+          "frame_id": 24,
+          "ready_ms": 65.13943333993666
+        },
+        {
+          "frame_id": 30,
+          "ready_ms": 73.40533334354404
+        },
+        {
+          "frame_id": 36,
+          "ready_ms": 165.22063332377002
+        },
+        {
+          "frame_id": 42,
+          "ready_ms": 83.76883332675789
+        },
+        {
+          "frame_id": 48,
+          "ready_ms": 78.40233332535718
+        },
+        {
+          "frame_id": 54,
+          "ready_ms": 75.8799333270872
+        },
+        {
+          "frame_id": 60,
+          "ready_ms": 75.12373333156575
+        },
+        {
+          "frame_id": 66,
+          "ready_ms": 73.80923331947997
+        },
+        {
+          "frame_id": 72,
+          "ready_ms": 79.58803333167452
+        },
+        {
+          "frame_id": 78,
+          "ready_ms": 79.4246333243791
+        },
+        {
+          "frame_id": 84,
+          "ready_ms": 75.85093333909754
+        },
+        {
+          "frame_id": 90,
+          "ready_ms": 76.29163333331235
+        },
+        {
+          "frame_id": 96,
+          "ready_ms": 75.33673332363833
+        },
+        {
+          "frame_id": 102,
+          "ready_ms": 81.87253332289401
+        },
+        {
+          "frame_id": 108,
+          "ready_ms": 71.41513333772309
+        },
+        {
+          "frame_id": 114,
+          "ready_ms": 74.59903333801776
+        },
+        {
+          "frame_id": 120,
+          "ready_ms": 73.93723333370872
+        },
+        {
+          "frame_id": 126,
+          "ready_ms": 73.45443332451396
+        },
+        {
+          "frame_id": 132,
+          "ready_ms": 81.39323332579806
+        },
+        {
+          "frame_id": 138,
+          "ready_ms": 74.2021333280718
+        },
+        {
+          "frame_id": 144,
+          "ready_ms": 75.18763333791867
+        },
+        {
+          "frame_id": 150,
+          "ready_ms": 76.97493334126193
+        },
+        {
+          "frame_id": 156,
+          "ready_ms": 76.462333323434
+        },
+        {
+          "frame_id": 162,
+          "ready_ms": 76.9320333347423
+        },
+        {
+          "frame_id": 168,
+          "ready_ms": 77.69843333517201
+        },
+        {
+          "frame_id": 174,
+          "ready_ms": 79.47803333809134
+        },
+        {
+          "frame_id": 180,
+          "ready_ms": 75.96093333268072
+        },
+        {
+          "frame_id": 186,
+          "ready_ms": 76.45713332749438
+        },
+        {
+          "frame_id": 192,
+          "ready_ms": 75.5480333318701
+        },
+        {
+          "frame_id": 198,
+          "ready_ms": 74.96673332934733
+        }
+      ]
+    },
+    {
+      "run_id": "preview_20261214T191317432378Z",
+      "options": {
+        "interval": 6,
+        "stride": 4,
+        "process_res": 280,
+        "serial": false
+      },
+      "model": {
+        "model": {
+          "repo": "depth-anything/DA3METRIC-LARGE",
+          "revision": "4010e39f3634a45bc60553321fb49fb760bd594e",
+          "checkpoint": "model.safetensors@sha256:bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+          "dtype": "bfloat16"
+        },
+        "environment": {
+          "python": "3.12.8",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "numpy": "1.26.4",
+          "torch": "2.7.1+cu118",
+          "cuda_runtime": "11.8",
+          "depth_anything_3": "0.0.0+git3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+          "huggingface_hub": "0.36.0",
+          "opencv": "4.11.0.86",
+          "pillow": "11.2.1"
+        },
+        "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+        "config": {
+          "repo": "depth-anything/DA3METRIC-LARGE",
+          "revision": "4010e39f3634a45bc60553321fb49fb760bd594e",
+          "device": "cuda",
+          "dtype": "bfloat16",
+          "process_res": 280,
+          "process_res_method": "upper_bound_resize",
+          "seed": 0,
+          "local_files_only": true,
+          "autocast_dtype": "bfloat16",
+          "weights_dtype": "float32",
+          "checkpoint_file": "model.safetensors",
+          "checkpoint_sha256": "bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+          "k_convention": "pixel_centers_integer",
+          "metric_conversion": "raw * mean(fx, fy) / 300 (processed K)",
+          "timing_scope": "one DA3 inference() call (preprocess + forward + postprocess), CUDA-synchronized; image decode excluded"
+        }
+      },
+      "archive_sha256": "a0236d97b8c30cd93b653656d2b6c293ff7c982a4130ef2a1a8beecdb124ef98",
+      "metrics": {
+        "inputs": 200,
+        "tracked_after_bootstrap": 197,
+        "timely_poses": 197,
+        "p50_ms": 8.851799997501075,
+        "p95_ms": 12.58621998858871,
+        "depth_slots": 33,
+        "completed_updates": 33,
+        "update_p95_ms": 85.29903333110268,
+        "voxels": 48366,
+        "model_load_s": 1.663576799997827,
+        "bootstrap_s": 0.4323776000092039,
+        "replay_with_drain_s": 6.645300099989981
+      },
+      "trajectory": {
+        "alignment_mode": "se3",
+        "matched_poses": 195,
+        "input_poses": 197,
+        "max_timestamp_delta_s": 0.02,
+        "association_max_actual_delta_s": 0.007564067840576172,
+        "ate_rmse_m": 0.03223065621376338,
+        "ate_median_m": 0.030395220484741234,
+        "rpe_translation_rmse_m": 0.006686419574556669,
+        "rpe_rotation_rmse_deg": 0.4425504792833355,
+        "rpe_pairs": 194,
+        "rpe_delta": 1,
+        "rpe_delta_unit": "matched_pose_rows",
+        "evaluation_transform": {
+          "scale": 1.0,
+          "R": [
+            [
+              0.10094855812924099,
+              0.6051708324593316,
+              -0.7896693308924356
+            ],
+            [
+              0.9939354731049077,
+              -0.026555292079936576,
+              0.10671031705637772
+            ],
+            [
+              0.04360807167659068,
+              -0.7956526126413641,
+              -0.6041814761159269
+            ]
+          ],
+          "t": [
+            1.3593070190709866,
+            0.6176524038141307,
+            1.666388505723115
+          ],
+          "direction": "reference_world = scale * R @ estimate_world + t"
+        },
+        "scale_fitted_for_evaluation": false
+      },
+      "map": {
+        "units": "meters",
+        "estimate_points": 41564,
+        "reference_points": 29185,
+        "voxel_size_m": 0.02,
+        "crop_bounds_m": null,
+        "accuracy_mean_m": 0.09789226669048193,
+        "accuracy_median_m": 0.07475020149252334,
+        "completeness_mean_m": 0.08066457466561042,
+        "completeness_median_m": 0.04133042134746483,
+        "chamfer_l1_m": 0.08927842067804617,
+        "chamfer_definition": "0.5 * (mean estimate-to-reference distance + mean reference-to-estimate distance)",
+        "fscores": [
+          {
+            "threshold_m": 0.02,
+            "precision": 0.17390049080935424,
+            "recall": 0.31735480555079665,
+            "fscore": 0.22468218400858103
+          },
+          {
+            "threshold_m": 0.05,
+            "precision": 0.37443460687133095,
+            "recall": 0.55141339729313,
+            "fscore": 0.44600897276949275
+          },
+          {
+            "threshold_m": 0.1,
+            "precision": 0.6101674526032144,
+            "recall": 0.759499743018674,
+            "fscore": 0.6766928855882929
+          }
+        ],
+        "alignment": "none inside map evaluator"
+      },
+      "lost": [
+        91,
+        92
+      ],
+      "latency_ms": [
+        9.115,
+        9.29,
+        9.11,
+        9.266,
+        9.572,
+        9.772,
+        12.188,
+        9.523,
+        9.02,
+        8.961,
+        8.352,
+        8.423,
+        12.715,
+        9.935,
+        8.222,
+        8.263,
+        8.788,
+        8.608,
+        9.03,
+        9.767,
+        9.835,
+        8.519,
+        8.711,
+        9.125,
+        9.329,
+        7.986,
+        8.262,
+        8.521,
+        8.491,
+        7.969,
+        9.33,
+        8.049,
+        8.622,
+        7.986,
+        7.767,
+        7.85,
+        8.127,
+        8.785,
+        9.22,
+        9.136,
+        11.063,
+        9.253,
+        9.274,
+        10.924,
+        8.736,
+        8.196,
+        8.581,
+        8.256,
+        8.703,
+        9.766,
+        8.988,
+        8.542,
+        9.673,
+        9.1,
+        11.506,
+        14.335,
+        8.383,
+        8.708,
+        8.758,
+        8.618,
+        9.098,
+        11.917,
+        8.379,
+        7.94,
+        8.092,
+        8.357,
+        8.128,
+        11.749,
+        8.258,
+        11.411,
+        11.431,
+        10.995,
+        13.637,
+        15.335,
+        8.445,
+        8.017,
+        9.186,
+        8.353,
+        9.218,
+        11.266,
+        8.016,
+        8.02,
+        8.408,
+        8.197,
+        9.803,
+        11.194,
+        8.753,
+        8.725,
+        9.51,
+        9.807,
+        14.101,
+        16.318,
+        8.431,
+        8.852,
+        8.569,
+        8.483,
+        9.314,
+        10.073,
+        8.418,
+        8.115,
+        7.848,
+        7.961,
+        9.444,
+        10.885,
+        8.004,
+        7.717,
+        8.624,
+        7.916,
+        8.559,
+        9.633,
+        9.173,
+        7.766,
+        8.913,
+        8.021,
+        8.939,
+        8.95,
+        8.643,
+        8.335,
+        8.962,
+        7.796,
+        8.822,
+        8.948,
+        8.479,
+        7.899,
+        8.28,
+        8.508,
+        10.157,
+        9.035,
+        8.526,
+        8.24,
+        7.886,
+        8.461,
+        8.739,
+        9.211,
+        8.642,
+        8.129,
+        9.073,
+        9.281,
+        9.808,
+        12.149,
+        8.405,
+        7.788,
+        9.257,
+        7.978,
+        9.019,
+        10.37,
+        8.175,
+        8.453,
+        9.039,
+        8.97,
+        9.073,
+        12.572,
+        8.537,
+        8.119,
+        8.029,
+        8.414,
+        9.903,
+        12.104,
+        8.062,
+        7.994,
+        7.743,
+        8.242,
+        8.338,
+        12.425,
+        7.891,
+        7.992,
+        7.906,
+        8.506,
+        8.452,
+        12.936,
+        8.445,
+        9.022,
+        9.26,
+        10.429,
+        9.226,
+        14.643,
+        9.201,
+        8.853,
+        8.961,
+        8.944,
+        9.877,
+        13.679,
+        8.119,
+        8.869,
+        8.919,
+        8.796,
+        12.193,
+        13.882,
+        8.346,
+        8.901,
+        9.213,
+        8.761,
+        10.69,
+        10.968,
+        8.153,
+        9.213,
+        9.047,
+        9.66,
+        10.3
+      ],
+      "updates": [
+        {
+          "frame_id": 6,
+          "ready_ms": 93.81963332998566
+        },
+        {
+          "frame_id": 12,
+          "ready_ms": 65.13223332876805
+        },
+        {
+          "frame_id": 18,
+          "ready_ms": 67.16993333247956
+        },
+        {
+          "frame_id": 24,
+          "ready_ms": 64.09573333803564
+        },
+        {
+          "frame_id": 30,
+          "ready_ms": 63.05563333444297
+        },
+        {
+          "frame_id": 36,
+          "ready_ms": 174.64953332091682
+        },
+        {
+          "frame_id": 42,
+          "ready_ms": 76.45583333214745
+        },
+        {
+          "frame_id": 48,
+          "ready_ms": 73.22163332719356
+        },
+        {
+          "frame_id": 54,
+          "ready_ms": 79.57043332862668
+        },
+        {
+          "frame_id": 60,
+          "ready_ms": 74.99063333671074
+        },
+        {
+          "frame_id": 66,
+          "ready_ms": 74.76193332695402
+        },
+        {
+          "frame_id": 72,
+          "ready_ms": 78.66903333342634
+        },
+        {
+          "frame_id": 78,
+          "ready_ms": 74.68113333743531
+        },
+        {
+          "frame_id": 84,
+          "ready_ms": 74.79563333617989
+        },
+        {
+          "frame_id": 90,
+          "ready_ms": 79.61863333184738
+        },
+        {
+          "frame_id": 96,
+          "ready_ms": 73.10853332455736
+        },
+        {
+          "frame_id": 102,
+          "ready_ms": 74.30873332486954
+        },
+        {
+          "frame_id": 108,
+          "ready_ms": 73.07753333589062
+        },
+        {
+          "frame_id": 114,
+          "ready_ms": 72.19523334060796
+        },
+        {
+          "frame_id": 120,
+          "ready_ms": 72.87123333662748
+        },
+        {
+          "frame_id": 126,
+          "ready_ms": 72.83353332604747
+        },
+        {
+          "frame_id": 132,
+          "ready_ms": 72.98673332843464
+        },
+        {
+          "frame_id": 138,
+          "ready_ms": 75.06773332715966
+        },
+        {
+          "frame_id": 144,
+          "ready_ms": 73.47333333746064
+        },
+        {
+          "frame_id": 150,
+          "ready_ms": 76.47443334280979
+        },
+        {
+          "frame_id": 156,
+          "ready_ms": 75.47853332653176
+        },
+        {
+          "frame_id": 162,
+          "ready_ms": 76.19813333440106
+        },
+        {
+          "frame_id": 168,
+          "ready_ms": 75.87413332657889
+        },
+        {
+          "frame_id": 174,
+          "ready_ms": 77.87863333942369
+        },
+        {
+          "frame_id": 180,
+          "ready_ms": 76.37843333941419
+        },
+        {
+          "frame_id": 186,
+          "ready_ms": 75.75573332724161
+        },
+        {
+          "frame_id": 192,
+          "ready_ms": 74.30203333206009
+        },
+        {
+          "frame_id": 198,
+          "ready_ms": 78.50423333002254
+        }
+      ]
+    },
+    {
+      "run_id": "preview_20261214T191355509103Z",
+      "options": {
+        "interval": 6,
+        "stride": 4,
+        "process_res": 280,
+        "serial": false
+      },
+      "model": {
+        "model": {
+          "repo": "depth-anything/DA3METRIC-LARGE",
+          "revision": "4010e39f3634a45bc60553321fb49fb760bd594e",
+          "checkpoint": "model.safetensors@sha256:bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+          "dtype": "bfloat16"
+        },
+        "environment": {
+          "python": "3.12.8",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "numpy": "1.26.4",
+          "torch": "2.7.1+cu118",
+          "cuda_runtime": "11.8",
+          "depth_anything_3": "0.0.0+git3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+          "huggingface_hub": "0.36.0",
+          "opencv": "4.11.0.86",
+          "pillow": "11.2.1"
+        },
+        "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+        "config": {
+          "repo": "depth-anything/DA3METRIC-LARGE",
+          "revision": "4010e39f3634a45bc60553321fb49fb760bd594e",
+          "device": "cuda",
+          "dtype": "bfloat16",
+          "process_res": 280,
+          "process_res_method": "upper_bound_resize",
+          "seed": 0,
+          "local_files_only": true,
+          "autocast_dtype": "bfloat16",
+          "weights_dtype": "float32",
+          "checkpoint_file": "model.safetensors",
+          "checkpoint_sha256": "bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+          "k_convention": "pixel_centers_integer",
+          "metric_conversion": "raw * mean(fx, fy) / 300 (processed K)",
+          "timing_scope": "one DA3 inference() call (preprocess + forward + postprocess), CUDA-synchronized; image decode excluded"
+        }
+      },
+      "archive_sha256": "a0236d97b8c30cd93b653656d2b6c293ff7c982a4130ef2a1a8beecdb124ef98",
+      "metrics": {
+        "inputs": 200,
+        "tracked_after_bootstrap": 197,
+        "timely_poses": 197,
+        "p50_ms": 8.906600007321686,
+        "p95_ms": 13.605486661253963,
+        "depth_slots": 33,
+        "completed_updates": 33,
+        "update_p95_ms": 82.84139332536141,
+        "voxels": 48381,
+        "model_load_s": 1.6007710999983829,
+        "bootstrap_s": 0.40215679998800624,
+        "replay_with_drain_s": 6.644826300005661
+      },
+      "trajectory": {
+        "alignment_mode": "se3",
+        "matched_poses": 195,
+        "input_poses": 197,
+        "max_timestamp_delta_s": 0.02,
+        "association_max_actual_delta_s": 0.007564067840576172,
+        "ate_rmse_m": 0.03227012541961785,
+        "ate_median_m": 0.03043545551008585,
+        "rpe_translation_rmse_m": 0.0066782917931104005,
+        "rpe_rotation_rmse_deg": 0.44298601742929106,
+        "rpe_pairs": 194,
+        "rpe_delta": 1,
+        "rpe_delta_unit": "matched_pose_rows",
+        "evaluation_transform": {
+          "scale": 1.0,
+          "R": [
+            [
+              0.10086823779324094,
+              0.6051643406030812,
+              -0.7896845696016381
+            ],
+            [
+              0.993935891286102,
+              -0.02636435271750908,
+              0.10675375833706786
+            ],
+            [
+              0.04378404524240061,
+              -0.795663900003151,
+              -0.6041538840510642
+            ]
+          ],
+          "t": [
+            1.3593227051413337,
+            0.6176494646638212,
+            1.666455572731256
+          ],
+          "direction": "reference_world = scale * R @ estimate_world + t"
+        },
+        "scale_fitted_for_evaluation": false
+      },
+      "map": {
+        "units": "meters",
+        "estimate_points": 41587,
+        "reference_points": 29185,
+        "voxel_size_m": 0.02,
+        "crop_bounds_m": null,
+        "accuracy_mean_m": 0.0979239082946514,
+        "accuracy_median_m": 0.07483691753663126,
+        "completeness_mean_m": 0.0806853927911881,
+        "completeness_median_m": 0.041347433243856924,
+        "chamfer_l1_m": 0.08930465054291975,
+        "chamfer_definition": "0.5 * (mean estimate-to-reference distance + mean reference-to-estimate distance)",
+        "fscores": [
+          {
+            "threshold_m": 0.02,
+            "precision": 0.1738043138480775,
+            "recall": 0.31749186225800924,
+            "fscore": 0.22463620909675538
+          },
+          {
+            "threshold_m": 0.05,
+            "precision": 0.3740592011926804,
+            "recall": 0.5511392838787048,
+            "fscore": 0.4456529568521023
+          },
+          {
+            "threshold_m": 0.1,
+            "precision": 0.6099502248298747,
+            "recall": 0.7593626863114614,
+            "fscore": 0.6765048915766577
+          }
+        ],
+        "alignment": "none inside map evaluator"
+      },
+      "lost": [
+        91,
+        92
+      ],
+      "latency_ms": [
+        8.895,
+        9.009,
+        8.26,
+        8.732,
+        8.591,
+        9.446,
+        11.224,
+        10.858,
+        8.8,
+        8.359,
+        8.017,
+        9.121,
+        9.667,
+        7.524,
+        7.653,
+        8.0,
+        8.348,
+        8.851,
+        9.794,
+        8.808,
+        8.149,
+        14.908,
+        10.631,
+        8.536,
+        8.534,
+        8.234,
+        7.831,
+        9.173,
+        8.685,
+        8.995,
+        9.956,
+        8.342,
+        9.39,
+        8.093,
+        8.714,
+        8.744,
+        8.834,
+        9.236,
+        9.021,
+        9.96,
+        8.81,
+        9.29,
+        9.372,
+        10.568,
+        8.374,
+        8.907,
+        7.914,
+        8.162,
+        9.213,
+        8.912,
+        8.03,
+        9.472,
+        10.494,
+        9.22,
+        10.864,
+        11.967,
+        8.583,
+        8.253,
+        9.329,
+        8.72,
+        8.917,
+        13.456,
+        8.739,
+        8.727,
+        8.964,
+        8.336,
+        9.964,
+        13.663,
+        8.325,
+        11.578,
+        12.078,
+        11.692,
+        13.381,
+        15.875,
+        8.017,
+        8.622,
+        8.716,
+        9.552,
+        9.505,
+        12.687,
+        7.959,
+        8.762,
+        8.689,
+        8.86,
+        11.873,
+        13.404,
+        8.026,
+        8.085,
+        10.105,
+        9.431,
+        12.856,
+        18.166,
+        8.761,
+        7.961,
+        8.963,
+        8.451,
+        9.54,
+        12.638,
+        8.791,
+        7.847,
+        7.959,
+        8.652,
+        9.839,
+        11.678,
+        7.921,
+        8.528,
+        8.798,
+        8.39,
+        12.095,
+        11.374,
+        7.349,
+        8.378,
+        8.569,
+        8.847,
+        8.532,
+        10.681,
+        8.947,
+        8.875,
+        8.279,
+        8.874,
+        8.458,
+        10.113,
+        9.58,
+        9.003,
+        7.962,
+        8.917,
+        8.635,
+        11.799,
+        8.557,
+        7.905,
+        7.722,
+        8.771,
+        10.624,
+        11.15,
+        8.521,
+        8.329,
+        9.227,
+        9.369,
+        11.788,
+        12.74,
+        8.153,
+        9.949,
+        9.208,
+        8.91,
+        8.797,
+        12.402,
+        8.541,
+        8.596,
+        9.007,
+        9.297,
+        11.955,
+        13.599,
+        8.539,
+        8.205,
+        8.019,
+        9.291,
+        9.022,
+        13.904,
+        8.575,
+        7.752,
+        8.457,
+        8.798,
+        11.243,
+        13.907,
+        7.581,
+        8.268,
+        8.493,
+        8.976,
+        8.832,
+        13.941,
+        8.231,
+        8.464,
+        8.767,
+        9.704,
+        11.49,
+        13.787,
+        9.047,
+        8.819,
+        8.687,
+        9.26,
+        9.377,
+        13.918,
+        8.633,
+        8.955,
+        9.645,
+        8.668,
+        11.357,
+        16.733,
+        8.315,
+        9.134,
+        8.392,
+        9.283,
+        11.334,
+        13.013,
+        8.697,
+        8.625,
+        10.371,
+        9.451,
+        9.321
+      ],
+      "updates": [
+        {
+          "frame_id": 6,
+          "ready_ms": 88.06673332583159
+        },
+        {
+          "frame_id": 12,
+          "ready_ms": 65.05613333138172
+        },
+        {
+          "frame_id": 18,
+          "ready_ms": 63.29643333447166
+        },
+        {
+          "frame_id": 24,
+          "ready_ms": 64.34713333146647
+        },
+        {
+          "frame_id": 30,
+          "ready_ms": 63.507433340419084
+        },
+        {
+          "frame_id": 36,
+          "ready_ms": 152.8331333247479
+        },
+        {
+          "frame_id": 42,
+          "ready_ms": 73.87693332566414
+        },
+        {
+          "frame_id": 48,
+          "ready_ms": 72.27273333410267
+        },
+        {
+          "frame_id": 54,
+          "ready_ms": 74.58693333319388
+        },
+        {
+          "frame_id": 60,
+          "ready_ms": 76.57153334002942
+        },
+        {
+          "frame_id": 66,
+          "ready_ms": 76.61033332988154
+        },
+        {
+          "frame_id": 72,
+          "ready_ms": 79.35783332504798
+        },
+        {
+          "frame_id": 78,
+          "ready_ms": 75.90233333758079
+        },
+        {
+          "frame_id": 84,
+          "ready_ms": 76.72073334106244
+        },
+        {
+          "frame_id": 90,
+          "ready_ms": 77.29323333478533
+        },
+        {
+          "frame_id": 96,
+          "ready_ms": 75.46063333575148
+        },
+        {
+          "frame_id": 102,
+          "ready_ms": 74.72573332779575
+        },
+        {
+          "frame_id": 108,
+          "ready_ms": 74.14153333229478
+        },
+        {
+          "frame_id": 114,
+          "ready_ms": 74.07163333846256
+        },
+        {
+          "frame_id": 120,
+          "ready_ms": 73.91413334698882
+        },
+        {
+          "frame_id": 126,
+          "ready_ms": 75.42673332500271
+        },
+        {
+          "frame_id": 132,
+          "ready_ms": 74.33623333054129
+        },
+        {
+          "frame_id": 138,
+          "ready_ms": 75.04073333984707
+        },
+        {
+          "frame_id": 144,
+          "ready_ms": 75.50903334049508
+        },
+        {
+          "frame_id": 150,
+          "ready_ms": 76.82753333938308
+        },
+        {
+          "frame_id": 156,
+          "ready_ms": 77.26163332699798
+        },
+        {
+          "frame_id": 162,
+          "ready_ms": 77.46733333624434
+        },
+        {
+          "frame_id": 168,
+          "ready_ms": 76.41343332943507
+        },
+        {
+          "frame_id": 174,
+          "ready_ms": 76.77203333878424
+        },
+        {
+          "frame_id": 180,
+          "ready_ms": 76.79233333328739
+        },
+        {
+          "frame_id": 186,
+          "ready_ms": 78.473033325281
+        },
+        {
+          "frame_id": 192,
+          "ready_ms": 75.97803333192132
+        },
+        {
+          "frame_id": 198,
+          "ready_ms": 78.00773333292454
+        }
+      ]
+    }
+  ]
+}
