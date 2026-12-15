@@ -122,7 +122,7 @@ def main():
         source = None
         try:
             source = make_source(out, choice["source"])
-            session = Session(source, adapter, hub, out_dir=out, interval=args.interval, stride=args.stride,
+            session = Session(source, adapter, hub, out_dir=out, interval=choice["interval"], stride=args.stride,
                               voxel_size_m=args.voxel_cm / 100, edge_threshold=args.edge_threshold,
                               serial=args.serial, tracker=choice["tracker"], resources=sample)
             current[0] = session
@@ -141,10 +141,12 @@ def main():
             export_replay(hub.events, VIEWER, out / "replay.html")  # also keeps partial sessions
         if report is not None:
             metrics = report["metrics"]
-            print(f"{out}\n  tracker {choice['tracker']}, timely {metrics['timely_poses']}/"
+            print(f"{out}\n  tracker {choice['tracker']}, depth every {choice['interval']}, timely {metrics['timely_poses']}/"
                   f"{metrics['frames_processed']}, pose p95 {metrics['p95_ms']:.1f} ms, "
                   f"longest loss {metrics['longest_loss']}, updates {metrics['completed_updates']}, "
                   f"voxels {metrics['voxels']}, ATE {report['trajectory'].get('ate_rmse_m')}")
+
+    interval_choices = sorted({3, 6, args.interval})
 
     def parse_choice(options):
         tracker = options.get("tracker", args.tracker)
@@ -153,7 +155,10 @@ def main():
         name = options.get("source", args.source)
         if name != args.source and not (name in TUM_SEQUENCES and args.source in TUM_SEQUENCES):
             raise ValueError(f"source {name!r} is not available in this session")
-        return dict(tracker=tracker, source=name)
+        interval = options.get("interval", args.interval)
+        if interval not in interval_choices:
+            raise ValueError(f"depth interval {interval!r} is not one of {interval_choices}")
+        return dict(tracker=tracker, source=name, interval=interval)
 
     if args.headless:
         run_session(parse_choice({}))
@@ -183,7 +188,7 @@ def main():
     choices = list(dict.fromkeys([LEGACY, DEFAULT_TRACKER, args.tracker]))
     page = dict(trackers=choices, tracker=args.tracker,
                 sources=[n for n in TUM_SEQUENCES] if args.source in TUM_SEQUENCES else [args.source],
-                source=args.source)
+                source=args.source, intervals=interval_choices, interval=args.interval)
     server = make_server(hub, control, args.port, config=page)
     url = f"http://127.0.0.1:{args.port}"
     print(f"Viewer: {url}   (Ctrl+C to quit)")

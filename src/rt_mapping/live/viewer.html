@@ -70,6 +70,7 @@
   <div id="badge">ОЧІКУВАННЯ</div>
   <div id="source"></div>
   <label class="pick">трекер <select id="trackerpick" title="legacy — оригінальний трекер; recovery — з відновленням після втрати"></select></label>
+  <label class="pick">глибина <select id="intervalpick" title="DA3 обробляє кожен N-й кадр"></select></label>
   <label class="pick" id="sourcewrap">вхід <select id="sourcepick"></select></label>
   <button id="start" class="primary">▶ Запустити</button>
   <button id="stop" disabled>■ Зупинити</button>
@@ -479,7 +480,7 @@ function refresh() {
   if (!recorded) {
     const running = info && !state.end && !state.error;
     $("start").disabled = !!running; $("stop").disabled = !running;
-    $("trackerpick").disabled = $("sourcepick").disabled = !!running;
+    $("trackerpick").disabled = $("sourcepick").disabled = $("intervalpick").disabled = !!running;
     $("start").textContent = state.end || state.error ? "↻ Запустити знову" : "▶ Запустити";
   }
   chart();
@@ -517,7 +518,7 @@ clearState();
 let stale = true;
 if (recorded) {
   $("start").style.display = $("stop").style.display = "none";
-  $("trackerpick").parentElement.style.display = $("sourcewrap").style.display = "none";
+  $("trackerpick").parentElement.style.display = $("intervalpick").parentElement.style.display = $("sourcewrap").style.display = "none";
   $("timeline").style.display = "flex";
   const duration = recorded.reduce((m, e) => Math.max(m, e.t || 0), 0);
   let index = 0, clock = 0, playing = true, last = null;
@@ -542,6 +543,8 @@ if (recorded) {
     requestAnimationFrame(tick);
   };
   advance(0);
+  const start = /[#&]t=([\d.]+)/.exec(location.hash);  // replay.html#t=12.5 opens paused at 12.5 s
+  if (start) { playing = false; $("play").textContent = "▶"; advance(Math.min(duration, +start[1])); }
   requestAnimationFrame(tick);
 } else {
   const stream = new EventSource("/events");
@@ -552,7 +555,7 @@ if (recorded) {
   };
   stream.onerror = () => { $("source").textContent = "Немає з'єднання з локальним сервером демо"; };
   $("start").onclick = () => fetch("/start", {method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({tracker: $("trackerpick").value, source: $("sourcepick").value})})
+    body: JSON.stringify({tracker: $("trackerpick").value, source: $("sourcepick").value, interval: +$("intervalpick").value})})
     .then(r => r.json()).then(r => { if (r.status.startsWith("rejected")) $("source").textContent = r.status; })
     .catch(() => { $("source").textContent = "Не вдалося надіслати команду на сервер"; });
   fetch("/config").then(r => r.json()).then(config => {
@@ -564,6 +567,8 @@ if (recorded) {
     };
     fill("trackerpick", config.trackers, config.tracker);
     fill("sourcepick", config.sources, config.source);
+    fill("intervalpick", config.intervals, config.interval);
+    for (const o of $("intervalpick").options) o.textContent = `кожен ${o.value}-й кадр`;
     if (config.sources.length < 2) $("sourcewrap").style.display = "none";
   }).catch(() => {});
   $("stop").onclick = () => fetch("/stop", {method: "POST"});
