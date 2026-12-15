@@ -1,0 +1,102 @@
+{
+  "created_utc": "2026-12-15T23:09:48+00:00",
+  "sequence": "xyz",
+  "count": 200,
+  "process_res": 280,
+  "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "environment": {
+    "python": "3.12.8",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "torch": "2.7.1+cu118",
+    "cuda_runtime": "11.8",
+    "depth_anything_3": "0.0.0+git3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+    "huggingface_hub": "0.36.0",
+    "opencv": "4.11.0.86",
+    "pillow": "11.2.1"
+  },
+  "runs": [
+    {
+      "config": "background",
+      "repeat": 1,
+      "settings": {
+        "fusion": "reference",
+        "stride": 4,
+        "interval": 6,
+        "voxel_size_m": 0.02,
+        "serial": false
+      },
+      "frames": 199,
+      "posed": 197,
+      "lost": 2,
+      "timely": 197,
+      "p50_ms": 8.73443332966417,
+      "p95_ms": 12.75808667996898,
+      "updates": 33,
+      "update_hz": 4.965377774958107,
+      "update_p95_ms": 96.20259332587005,
+      "fusion_median_ms": 6.393799994839355,
+      "voxels": 48364,
+      "gpu_peak_gib": 1.908289909362793,
+      "rss_gib": 1.1757431030273438,
+      "ate_rmse_m": 0.03225016051426246,
+      "chamfer_l1_m": 0.08925240097981327,
+      "fscore_5cm": 0.446018237962772
+    },
+    {
+      "config": "background",
+      "repeat": 2,
+      "settings": {
+        "fusion": "reference",
+        "stride": 4,
+        "interval": 6,
+        "voxel_size_m": 0.02,
+        "serial": false
+      },
+      "frames": 199,
+      "posed": 197,
+      "lost": 2,
+      "timely": 197,
+      "p50_ms": 8.551000006264076,
+      "p95_ms": 12.727606686530635,
+      "updates": 33,
+      "update_hz": 4.968856936294659,
+      "update_p95_ms": 78.24661332997493,
+      "fusion_median_ms": 6.453099980717525,
+      "voxels": 48289,
+      "gpu_peak_gib": 1.908289909362793,
+      "rss_gib": 1.1829147338867188,
+      "ate_rmse_m": 0.03210599954836652,
+      "chamfer_l1_m": 0.08933331245147183,
+      "fscore_5cm": 0.44886946864059557
+    },
+    {
+      "config": "background",
+      "repeat": 3,
+      "settings": {
+        "fusion": "reference",
+        "stride": 4,
+        "interval": 6,
+        "voxel_size_m": 0.02,
+        "serial": false
+      },
+      "frames": 199,
+      "posed": 197,
+      "lost": 2,
+      "timely": 197,
+      "p50_ms": 8.582966664107516,
+      "p95_ms": 12.581516677164473,
+      "updates": 33,
+      "update_hz": 4.9683949855825205,
+      "update_p95_ms": 77.2437933308538,
+      "fusion_median_ms": 6.34870000067167,
+      "voxels": 48381,
+      "gpu_peak_gib": 1.908289909362793,
+      "rss_gib": 1.1852645874023438,
+      "ate_rmse_m": 0.03225266779296216,
+      "chamfer_l1_m": 0.08934214764989562,
+      "fscore_5cm": 0.44553674352279987
+    }
+  ]
+}
