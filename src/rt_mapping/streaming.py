@@ -66,7 +66,8 @@ def track(ref, gray, K, previous=None):
     return ref.pose @ inverse, len(idx)
 
 
-def replay(frames, read_gray, adapter, fusion, *, interval=6, stride=4, hz=30, serial=False):
+def replay(frames, read_gray, adapter, fusion, *, interval=6, stride=4, hz=30, serial=False,
+           on_row=None):
     """Bootstrap frame zero separately. Missed depth slots never delay RGB input."""
     if interval < 1 or stride < 1 or hz <= 0 or len(frames) < 2:
         raise ValueError("need two frames and positive interval, stride and rate")
@@ -107,6 +108,8 @@ def replay(frames, read_gray, adapter, fusion, *, interval=6, stride=4, hz=30, s
                              reference=reference_id, inliers=inliers, depth_slot=slot,
                              submitted=submit, latency_ms=(perf_counter() - arrival) * 1000,
                              T_wc=None if pose is None else pose.tolist()))
+            if on_row is not None:  # observer; its time counts against the next frame
+                on_row(frame, rows[-1])
         if pending is not None:
             collect(pending)
     return rows, updates, ready - begin, perf_counter() - start
