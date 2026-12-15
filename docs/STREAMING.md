@@ -43,6 +43,14 @@ python scripts/run_streaming_preview.py
 python scripts/compare_streaming.py RUN_A RUN_B RUN_C --out results/runs/preview_report_01
 ~~~
 
+## Демо та пізніші виміри
+
+Переглядач `scripts/run_live_demo.py` використовує той самий `replay()`. Повторні виміри, повна fr1/xyz, швидше злиття вокселів і вплив інтервалу глибини описані в [A.md](final/A.md). Таблиця вище лишається записом першої серії.
+
+## Трекери: legacy і recovery
+
+`replay(..., tracker=None)` виконує оригінальний `track()` (**legacy**). `tracker=make_tracker("recovery")` додає етапи відновлення (повтор без початкового наближення, ланцюг від попереднього успішного кадра, адаптивна опора, банк ключових кадрів) — [C.md](final/C.md). Обидва вибираються однаково в `scripts/run_streaming_preview.py --tracker`, `scripts/run_live_demo.py --tracker` і в переглядачі. Порівняння на інтегрованому коді — у [RESULTS](RESULTS.md), розділ «Інтегрований застосунок».
+
 ## Командна робота
 
 [План A/B/C](../PROJECT_PLAN.md) і [довідник для захисту](FINAL_HANDOFF.md) містять актуальні завдання, критерії й протокол передачі результатів.

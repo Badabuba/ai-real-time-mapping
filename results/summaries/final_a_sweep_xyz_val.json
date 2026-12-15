@@ -1,0 +1,325 @@
+{
+  "sequence": "xyz",
+  "start": 200,
+  "count": 592,
+  "process_res": 280,
+  "interval": 6,
+  "frames_posed": 566,
+  "keyframes": 94,
+  "ate_rmse_m": 0.027656938000042708,
+  "reference_points_before_voxel": 360831,
+  "depth_diagnostic": {
+    "keyframes": 94,
+    "gt_over_predicted_median_ratio": {
+      "mean": 1.1158756265396224,
+      "std": 0.04857839443687613,
+      "min": 0.993072888258407,
+      "max": 1.2218267567317254
+    },
+    "absrel": 0.11073442873454512,
+    "absrel_after_gt_scale_per_frame": 0.039162087900483825,
+    "note": "the rescaled value uses ground truth; it is an oracle diagnostic, not a method"
+  },
+  "results": [
+    {
+      "variant": "baseline",
+      "settings": {
+        "stride": 4,
+        "voxel_size_m": 0.02,
+        "min_observations": 1,
+        "edge_threshold": null
+      },
+      "map_points": 95155,
+      "fused_samples": 348740,
+      "fusion_median_ms": 1.2949000083608553,
+      "fusion_p95_ms": 1.640419999603182,
+      "map_mib": 6.7805633544921875,
+      "accuracy_mean_m": 0.10190344605048678,
+      "completeness_mean_m": 0.0684653569920314,
+      "chamfer_l1_m": 0.08518440152125908,
+      "precision_5cm": 0.3195896602258593,
+      "recall_5cm": 0.6027648589836583,
+      "fscore_5cm": 0.41770796904377017
+    },
+    {
+      "variant": "stride_8",
+      "settings": {
+        "stride": 8,
+        "voxel_size_m": 0.02,
+        "min_observations": 1,
+        "edge_threshold": null
+      },
+      "map_points": 45317,
+      "fused_samples": 88830,
+      "fusion_median_ms": 0.7674999942537397,
+      "fusion_p95_ms": 0.9185800066916271,
+      "map_mib": 4.1914825439453125,
+      "accuracy_mean_m": 0.08908136619596065,
+      "completeness_mean_m": 0.07674702641714831,
+      "chamfer_l1_m": 0.08291419630655447,
+      "precision_5cm": 0.37491718901289306,
+      "recall_5cm": 0.5328540342193967,
+      "fscore_5cm": 0.4401464411977628
+    },
+    {
+      "variant": "stride_2",
+      "settings": {
+        "stride": 2,
+        "voxel_size_m": 0.02,
+        "min_observations": 1,
+        "edge_threshold": null
+      },
+      "map_points": 165569,
+      "fused_samples": 1381800,
+      "fusion_median_ms": 3.3734000026015565,
+      "fusion_p95_ms": 4.212679993361234,
+      "map_mib": 12.200942993164062,
+      "accuracy_mean_m": 0.11354885181743675,
+      "completeness_mean_m": 0.06482030484927379,
+      "chamfer_l1_m": 0.08918457833335527,
+      "precision_5cm": 0.2702833758237883,
+      "recall_5cm": 0.6274480522251141,
+      "fscore_5cm": 0.37781628761297287
+    },
+    {
+      "variant": "stride_1",
+      "settings": {
+        "stride": 1,
+        "voxel_size_m": 0.02,
+        "min_observations": 1,
+        "edge_threshold": null
+      },
+      "map_points": 224738,
+      "fused_samples": 5527200,
+      "fusion_median_ms": 12.726500004646368,
+      "fusion_p95_ms": 14.578619998064822,
+      "map_mib": 17.444610595703125,
+      "accuracy_mean_m": 0.11983151306401539,
+      "completeness_mean_m": 0.06342379730349866,
+      "chamfer_l1_m": 0.09162765518375703,
+      "precision_5cm": 0.24789719092135037,
+      "recall_5cm": 0.6396723130093442,
+      "fscore_5cm": 0.3573195536866064
+    },
+    {
+      "variant": "voxel_1cm",
+      "settings": {
+        "stride": 4,
+        "voxel_size_m": 0.01,
+        "min_observations": 1,
+        "edge_threshold": null
+      },
+      "map_points": 224815,
+      "fused_samples": 348740,
+      "fusion_median_ms": 2.212199993664399,
+      "fusion_p95_ms": 3.6283800029195827,
+      "map_mib": 16.111068725585938,
+      "accuracy_mean_m": 0.09945454502603451,
+      "completeness_mean_m": 0.0679143746038726,
+      "chamfer_l1_m": 0.08368445981495357,
+      "precision_5cm": 0.33164551598483083,
+      "recall_5cm": 0.6033408712719205,
+      "fscore_5cm": 0.42801755682196135
+    },
+    {
+      "variant": "voxel_4cm",
+      "settings": {
+        "stride": 4,
+        "voxel_size_m": 0.04,
+        "min_observations": 1,
+        "edge_threshold": null
+      },
+      "map_points": 29815,
+      "fused_samples": 348740,
+      "fusion_median_ms": 0.9891999943647534,
+      "fusion_p95_ms": 1.180360003490932,
+      "map_mib": 2.8919525146484375,
+      "accuracy_mean_m": 0.11692134596769559,
+      "completeness_mean_m": 0.0718854490359576,
+      "chamfer_l1_m": 0.0944033975018266,
+      "precision_5cm": 0.26189754471051835,
+      "recall_5cm": 0.5881512138925631,
+      "fscore_5cm": 0.3624153491856292
+    },
+    {
+      "variant": "min_obs_2",
+      "settings": {
+        "stride": 4,
+        "voxel_size_m": 0.02,
+        "min_observations": 2,
+        "edge_threshold": null
+      },
+      "map_points": 45329,
+      "fused_samples": 348740,
+      "fusion_median_ms": 1.2798000097973272,
+      "fusion_p95_ms": 1.6667200077790765,
+      "map_mib": 6.7805633544921875,
+      "accuracy_mean_m": 0.0781502865301817,
+      "completeness_mean_m": 0.11652592077572403,
+      "chamfer_l1_m": 0.09733810365295287,
+      "precision_5cm": 0.41848713363911993,
+      "recall_5cm": 0.3980671587660537,
+      "fscore_5cm": 0.40802182002422066
+    },
+    {
+      "variant": "min_obs_3",
+      "settings": {
+        "stride": 4,
+        "voxel_size_m": 0.02,
+        "min_observations": 3,
+        "edge_threshold": null
+      },
+      "map_points": 30644,
+      "fused_samples": 348740,
+      "fusion_median_ms": 1.2944999907631427,
+      "fusion_p95_ms": 2.046419994439929,
+      "map_mib": 6.7805633544921875,
+      "accuracy_mean_m": 0.06375249252590483,
+      "completeness_mean_m": 0.1569634083515097,
+      "chamfer_l1_m": 0.11035795043870728,
+      "precision_5cm": 0.4824859192963506,
+      "recall_5cm": 0.3150573878909417,
+      "fscore_5cm": 0.3811974899865099
+    },
+    {
+      "variant": "edge_0.02",
+      "settings": {
+        "stride": 4,
+        "voxel_size_m": 0.02,
+        "min_observations": 1,
+        "edge_threshold": 0.02
+      },
+      "map_points": 86079,
+      "fused_samples": 324972,
+      "fusion_median_ms": 1.4983000000938773,
+      "fusion_p95_ms": 1.8179599952418355,
+      "map_mib": 6.3054046630859375,
+      "accuracy_mean_m": 0.09982444044903695,
+      "completeness_mean_m": 0.07098986606946577,
+      "chamfer_l1_m": 0.08540715325925136,
+      "precision_5cm": 0.327794768172137,
+      "recall_5cm": 0.5729828903016597,
+      "fscore_5cm": 0.41701920984865803
+    },
+    {
+      "variant": "edge_0.05",
+      "settings": {
+        "stride": 4,
+        "voxel_size_m": 0.02,
+        "min_observations": 1,
+        "edge_threshold": 0.05
+      },
+      "map_points": 88913,
+      "fused_samples": 335182,
+      "fusion_median_ms": 1.5309000009438023,
+      "fusion_p95_ms": 1.8856799957575276,
+      "map_mib": 6.4426422119140625,
+      "accuracy_mean_m": 0.10042379602995453,
+      "completeness_mean_m": 0.0704060505653794,
+      "chamfer_l1_m": 0.08541492329766696,
+      "precision_5cm": 0.3250680335015456,
+      "recall_5cm": 0.5796390322993558,
+      "fscore_5cm": 0.4165373024990975
+    },
+    {
+      "variant": "stride_2+edge_0.05",
+      "settings": {
+        "stride": 2,
+        "voxel_size_m": 0.02,
+        "min_observations": 1,
+        "edge_threshold": 0.05
+      },
+      "map_points": 150848,
+      "fused_samples": 1327740,
+      "fusion_median_ms": 3.543699989677407,
+      "fusion_p95_ms": 4.293579998193308,
+      "map_mib": 11.29443359375,
+      "accuracy_mean_m": 0.11158834835585835,
+      "completeness_mean_m": 0.06704609781116382,
+      "chamfer_l1_m": 0.08931722308351109,
+      "precision_5cm": 0.2755109480181778,
+      "recall_5cm": 0.6032982036950122,
+      "fscore_5cm": 0.37827384868181924
+    },
+    {
+      "variant": "stride_2+min_obs_2",
+      "settings": {
+        "stride": 2,
+        "voxel_size_m": 0.02,
+        "min_observations": 2,
+        "edge_threshold": null
+      },
+      "map_points": 102646,
+      "fused_samples": 1381800,
+      "fusion_median_ms": 3.3278999908361584,
+      "fusion_p95_ms": 4.400840008747763,
+      "map_mib": 12.200942993164062,
+      "accuracy_mean_m": 0.1006500677851373,
+      "completeness_mean_m": 0.08747823070118636,
+      "chamfer_l1_m": 0.09406414924316184,
+      "precision_5cm": 0.3170575120522009,
+      "recall_5cm": 0.5486837052523788,
+      "fscore_5cm": 0.4018851985181602
+    },
+    {
+      "variant": "stride_2+min_obs_3",
+      "settings": {
+        "stride": 2,
+        "voxel_size_m": 0.02,
+        "min_observations": 3,
+        "edge_threshold": null
+      },
+      "map_points": 74261,
+      "fused_samples": 1381800,
+      "fusion_median_ms": 3.2879999926080927,
+      "fusion_p95_ms": 4.304240000783465,
+      "map_mib": 12.200942993164062,
+      "accuracy_mean_m": 0.09109632461524965,
+      "completeness_mean_m": 0.10820242911076272,
+      "chamfer_l1_m": 0.09964937686300618,
+      "precision_5cm": 0.3594845891512773,
+      "recall_5cm": 0.45498570636173574,
+      "fscore_5cm": 0.40163613239726564
+    },
+    {
+      "variant": "stride_2+edge_0.05+min_obs_2",
+      "settings": {
+        "stride": 2,
+        "voxel_size_m": 0.02,
+        "min_observations": 2,
+        "edge_threshold": 0.05
+      },
+      "map_points": 96195,
+      "fused_samples": 1327740,
+      "fusion_median_ms": 3.450500007602386,
+      "fusion_p95_ms": 4.245539990370162,
+      "map_mib": 11.29443359375,
+      "accuracy_mean_m": 0.09967573026297916,
+      "completeness_mean_m": 0.08941876623209806,
+      "chamfer_l1_m": 0.0945472482475386,
+      "precision_5cm": 0.3208006593077269,
+      "recall_5cm": 0.5333873789307505,
+      "fscore_5cm": 0.4006401756228605
+    },
+    {
+      "variant": "stride_1+min_obs_3",
+      "settings": {
+        "stride": 1,
+        "voxel_size_m": 0.02,
+        "min_observations": 3,
+        "edge_threshold": null
+      },
+      "map_points": 152901,
+      "fused_samples": 5527200,
+      "fusion_median_ms": 12.553300010040402,
+      "fusion_p95_ms": 14.002939997590147,
+      "map_mib": 17.444610595703125,
+      "accuracy_mean_m": 0.10924209783773149,
+      "completeness_mean_m": 0.06988454542316225,
+      "chamfer_l1_m": 0.08956332163044686,
+      "precision_5cm": 0.2831744706137428,
+      "recall_5cm": 0.6061355975594146,
+      "fscore_5cm": 0.38601188292318195
+    }
+  ]
+}

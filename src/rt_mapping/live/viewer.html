@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-Time Mapping · демо</title>
+<style>
+  :root { --bg:#0f1419; --card:#1b232c; --line:#2b3641; --text:#ebeef0; --muted:#9aa5b1;
+          --orange:#ffa826; --teal:#40c4b4; --blue:#5aa9e6; --good:#2fbf4a; --warn:#fab219; --bad:#e5534b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; overflow:hidden; background:var(--bg); color:var(--text);
+               font:14px/1.35 "Segoe UI", system-ui, sans-serif; }
+  body { display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:10px; padding:10px 12px; }
+  header { display:flex; align-items:center; gap:14px; min-height:38px; }
+  h1 { font-size:18px; font-weight:600; white-space:nowrap; }
+  #badge { font-weight:700; font-size:13px; letter-spacing:.04em; padding:5px 12px; border-radius:99px;
+           border:1.5px solid currentColor; white-space:nowrap; color:var(--muted); }
+  #source { color:var(--muted); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; flex:1; }
+  button, select { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line);
+                   border-radius:7px; padding:5px 14px; cursor:pointer; }
+  button.primary { background:var(--orange); border-color:var(--orange); color:#14100a; font-weight:700; }
+  button:disabled, select:disabled { opacity:.4; cursor:default; }
+  .pick { display:flex; gap:6px; align-items:center; color:var(--muted); font-size:12px; white-space:nowrap; }
+  .column.right { overflow-y:auto; }
+  .column.right > * { flex:none; }
+  @media (max-height:980px) { #how { display:none; } }
+  main { display:grid; grid-template-columns:minmax(260px,22vw) minmax(0,1fr) minmax(250px,18vw); gap:10px; min-height:0; }
+  .column { display:flex; flex-direction:column; gap:10px; min-height:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:9px 11px; }
+  .card h2 { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+  .picture { flex:1; display:flex; flex-direction:column; min-height:0; }
+  .picture img { width:100%; flex:1; min-height:0; object-fit:contain; border-radius:6px; background:#090c10; }
+  .note { color:var(--muted); font-size:12px; margin-top:5px; font-variant-numeric:tabular-nums; }
+  #scale { height:8px; border-radius:4px; margin-top:6px;
+           background:linear-gradient(90deg,#30123b,#4686fb,#1be5b5,#a2fc3c,#fabb39,#e4460a,#7a0403); }
+  .ends { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+  #view { position:relative; overflow:hidden; padding:0; min-height:0; }
+  #gl { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; }
+  #tools { position:absolute; left:10px; right:10px; bottom:10px; display:flex; flex-wrap:wrap; gap:8px 16px;
+           align-items:center; background:rgba(15,20,25,.82); border-radius:8px; padding:7px 11px; font-size:12px; }
+  #tools label { display:flex; gap:6px; align-items:center; white-space:nowrap; }
+  #tools input[type=range] { width:80px; accent-color:var(--orange); }
+  #tools button, #tools select { padding:2px 9px; }
+  #viewtitle { position:absolute; left:12px; top:9px; font-size:12px; color:var(--muted); pointer-events:none; }
+  #viewtitle b { color:var(--text); }
+  #status { text-align:center; font-size:21px; font-weight:700; padding:10px; color:var(--muted); }
+  #status small { display:block; font-size:12px; font-weight:400; color:var(--muted); }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .tile span { display:block; font-size:11px; color:var(--muted); }
+  .tile b { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .tile i { font-style:normal; font-size:12px; color:var(--muted); margin-left:3px; }
+  .wide { grid-column:1 / -1; }
+  #outcome { font-size:12px; color:var(--muted); }
+  #how ol { padding-left:17px; font-size:12px; color:var(--muted); }
+  #how li { margin-bottom:3px; } #how b { color:var(--text); }
+  #outcome b { color:var(--text); }
+  footer { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:7px 11px 9px; }
+  .legend { display:flex; gap:16px; font-size:12px; color:var(--muted); margin-bottom:3px; align-items:center; }
+  .legend em { font-style:normal; display:inline-flex; align-items:center; gap:5px; }
+  .swatch { width:10px; height:10px; border-radius:2px; display:inline-block; }
+  #chart { width:100%; height:92px; display:block; }
+  #timeline { display:none; gap:10px; align-items:center; margin-top:6px; }
+  #seek { flex:1; accent-color:var(--orange); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Real-Time Mapping with Foundation Models</h1>
+  <div id="badge">ОЧІКУВАННЯ</div>
+  <div id="source"></div>
+  <label class="pick">трекер <select id="trackerpick" title="legacy — оригінальний трекер; recovery — з відновленням після втрати"></select></label>
+  <label class="pick">глибина <select id="intervalpick" title="DA3 обробляє кожен N-й кадр"></select></label>
+  <label class="pick" id="sourcewrap">вхід <select id="sourcepick"></select></label>
+  <button id="start" class="primary">▶ Запустити</button>
+  <button id="stop" disabled>■ Зупинити</button>
+</header>
+<main>
+  <div class="column">
+    <div class="card picture"><h2>RGB вхід · єдиний сенсор</h2><img id="rgb" alt="">
+      <div class="note" id="rgbnote">—</div></div>
+    <div class="card picture"><h2>Глибина від AI · DA3 Metric</h2><img id="depth" alt="">
+      <div id="scale"></div><div class="ends"><span id="near">0.3 м</span><span id="far">4 м</span></div>
+      <div class="note" id="depthnote">—</div></div>
+  </div>
+  <div class="card" id="view">
+    <canvas id="gl"></canvas>
+    <div id="viewtitle"><b>3D-карта й траєкторія</b> · тягніть: обертання · Shift/права: зсув · коліщатко: масштаб</div>
+    <div id="tools">
+      <label><input type="checkbox" id="follow"> за камерою</label>
+      <label>мін. спостережень <input type="range" id="minobs" min="1" max="6" value="1"><output id="minobsv">1</output></label>
+      <label>точка <input type="range" id="psize" min="5" max="30" value="13"></label>
+      <label>колір <select id="colormode"><option value="0">RGB</option><option value="1">висота</option></select></label>
+      <button id="resetview">скинути вид</button>
+    </div>
+  </div>
+  <div class="column right">
+    <div class="card" id="status">—<small>стан трекінгу</small></div>
+    <div class="tiles">
+      <div class="tile"><span>поза, p95 затримки</span><b id="p95">—</b><i>мс</i></div>
+      <div class="tile"><span>бюджет кадру (30 Гц)</span><b id="budget">33.3</b><i>мс</i></div>
+      <div class="tile wide"><span>вчасні пози (≤ бюджету)</span><b id="timely">—</b><i id="timelyp"></i></div>
+      <div class="tile"><span>покриття позами</span><b id="coverage">—</b><i>%</i></div>
+      <div class="tile"><span>найдовша втрата</span><b id="longest">—</b><i>кадрів</i></div>
+      <div class="tile"><span>втрат / відновлень</span><b id="recoveries">—</b></div>
+      <div class="tile"><span>оновлення карти</span><b id="rate">—</b><i>Гц</i></div>
+      <div class="tile"><span>кадр → карта, p95</span><b id="up95">—</b><i>мс</i></div>
+      <div class="tile"><span>вокселів у карті</span><b id="voxels">—</b></div>
+      <div class="tile"><span>злиття вокселів</span><b id="fusion">—</b><i>мс</i></div>
+      <div class="tile"><span>пам'ять GPU (torch)</span><b id="gpu">—</b><i>ГБ</i></div>
+      <div class="tile"><span>RAM процесу</span><b id="ram">—</b><i>ГБ</i></div>
+    </div>
+    <div class="card" id="how"><h2>Як це працює</h2>
+      <ol>
+        <li><b>Щокадру:</b> оптичний потік LK + PnP/RANSAC дають позу камери.</li>
+        <li><b>У фоні:</b> DA3 передбачає метричну глибину опорного кадру.</li>
+        <li>Глибина й поза зливаються у воксельну карту.</li>
+        <li>Зайнятий потік пропускає кадр: черги немає, поза не чекає на глибину.</li>
+      </ol></div>
+    <div class="card" id="outcome">Метрики точності з'являться після завершення: ground truth читається тільки тоді.</div>
+  </div>
+</main>
+<footer>
+  <div class="legend"><b>Затримка відповіді по кадрах</b>
+    <em><span class="swatch" style="background:var(--blue)"></span>поза вчасно</em>
+    <em><span class="swatch" style="background:var(--teal)"></span>поза відновлено (chain / reloc)</em>
+    <em><span class="swatch" style="background:var(--warn)"></span>▲ із запізненням</em>
+    <em><span class="swatch" style="background:var(--bad)"></span>✕ трекінг втрачено</em>
+    <em>- - - бюджет 33.3 мс</em><span id="progress" style="margin-left:auto"></span></div>
+  <canvas id="chart"></canvas>
+  <div id="timeline"><button id="play">❚❚</button><input type="range" id="seek" min="0" max="1000" value="0">
+    <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+    <option value="1" selected>1×</option><option value="2">2×</option></select><span id="clock" class="note"></span></div>
+</footer>
+<!--RECORDED-->
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const recorded = window.RECORDED || null;
+
+function bytes(text) {
+  const raw = atob(text), out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+/* ---------------- 3D view ---------------- */
+const canvas = $("gl"), gl = canvas.getContext("webgl2", {antialias: true});
+function shader(vs, fs) {
+  const program = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, "#version 300 es\nprecision highp float;\n" + src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(program, s);
+  }
+  gl.linkProgram(program);
+  return program;
+}
+const pointProgram = shader(`
+  layout(location=0) in vec3 p; layout(location=1) in vec3 c; layout(location=2) in float n;
+  uniform mat4 vp; uniform float minobs, size, mode; out vec3 color;
+  void main() {
+    gl_Position = vp * vec4(p, 1.0);
+    gl_PointSize = clamp(size / gl_Position.w, 1.0, 48.0);
+    float h = clamp((0.6 - p.y) / 1.6, 0.0, 1.0);
+    vec3 height = mix(mix(vec3(.19,.25,.6), vec3(.25,.77,.7), min(h*2.0,1.0)), vec3(1.,.72,.25), max(h*2.0-1.0,0.0));
+    color = mode > 0.5 ? height : c;
+    if (n < minobs) gl_Position = vec4(3.0, 3.0, 3.0, 1.0);
+  }`, `
+  in vec3 color; out vec4 o;
+  void main() { if (length(gl_PointCoord - 0.5) > 0.5) discard; o = vec4(color, 1.0); }`);
+const lineProgram = shader(`
+  layout(location=0) in vec3 p; uniform mat4 vp; void main() { gl_Position = vp * vec4(p, 1.0); }`, `
+  uniform vec3 color; out vec4 o; void main() { o = vec4(color, 1.0); }`);
+const uniform = (p, name) => gl.getUniformLocation(p, name);
+
+const map = {capacity: 0, used: 0, xyz: null, rgb: null, count: null, dirty: true};
+const buffers = [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()];
+const pointArray = gl.createVertexArray();
+gl.bindVertexArray(pointArray);
+[[3, gl.FLOAT, false], [3, gl.UNSIGNED_BYTE, true], [1, gl.UNSIGNED_BYTE, false]].forEach((spec, i) => {
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers[i]);
+  gl.enableVertexAttribArray(i);
+  gl.vertexAttribPointer(i, spec[0], spec[1], spec[2], 0, 0);
+});
+const lineArray = gl.createVertexArray(), lineBuffer = gl.createBuffer();
+gl.bindVertexArray(lineArray);
+gl.bindBuffer(gl.ARRAY_BUFFER, lineBuffer);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+gl.bindVertexArray(null);
+
+function reserve(size) {
+  if (size <= map.capacity) return;
+  const capacity = Math.max(size, map.capacity * 2, 65536);
+  const grow = (type, width, old) => { const a = new type(capacity * width); if (old) a.set(old); return a; };
+  map.xyz = grow(Float32Array, 3, map.xyz);
+  map.rgb = grow(Uint8Array, 3, map.rgb);
+  map.count = grow(Uint8Array, 1, map.count);
+  map.capacity = capacity;
+}
+
+function addVoxels(event) {
+  const ids = new Uint32Array(bytes(event.ids).buffer), xyz = new Int16Array(bytes(event.xyz).buffer);
+  const rgb = bytes(event.rgb), count = bytes(event.count);
+  let top = map.used;
+  for (const id of ids) if (id >= top) top = id + 1;
+  reserve(top);
+  map.used = top;
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    for (let k = 0; k < 3; k++) { map.xyz[3*id+k] = xyz[3*i+k] / 1000; map.rgb[3*id+k] = rgb[3*i+k]; }
+    map.count[id] = count[i];
+  }
+  map.dirty = true;
+}
+
+const camera = {target: [0, 0, 1.4], yaw: -0.45, pitch: 0.42, distance: 2.6, framed: false};
+function homeView() {
+  Object.assign(camera, {yaw: -0.45, pitch: 0.42, distance: 2.6, framed: false});
+  frameMap();
+}
+function frameMap() {
+  if (camera.framed || map.used < 100) return;
+  const step = Math.max(1, Math.floor(map.used / 3000));
+  const axis = [[], [], []];
+  for (let i = 0; i < map.used; i += step) for (let k = 0; k < 3; k++) axis[k].push(map.xyz[3*i+k]);
+  camera.target = axis.map(a => a.sort((x, y) => x - y)[a.length >> 1]);
+  camera.distance = Math.max(1.6, camera.target[2] * 2.1);
+  camera.framed = true;
+}
+
+const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const add = (a, b, s = 1) => [a[0]+s*b[0], a[1]+s*b[1], a[2]+s*b[2]];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const unit = a => { const n = Math.hypot(...a) || 1; return [a[0]/n, a[1]/n, a[2]/n]; };
+
+// World is the first camera: x right, y down, z forward, so screen-up is -y.
+function viewProjection(eye, target, aspect) {
+  const f = unit(sub(target, eye)), s = unit(cross(f, [0, -1, 0])), u = cross(s, f);
+  const view = [s[0], u[0], -f[0], 0,  s[1], u[1], -f[1], 0,  s[2], u[2], -f[2], 0,
+                -dot(s, eye), -dot(u, eye), dot(f, eye), 1];
+  const near = 0.03, far = 60, k = 1 / Math.tan(0.45);
+  const proj = [k/aspect,0,0,0, 0,k,0,0, 0,0,(far+near)/(near-far),-1, 0,0,2*far*near/(near-far),0];
+  const out = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+    for (let i = 0; i < 4; i++) out[4*c+r] += proj[4*i+r] * view[4*c+i];
+  return out;
+}
+
+const state = {};
+function lineVertices() {
+  const path = [];
+  let previous = null;
+  for (const pose of state.poses) {
+    const center = pose && [pose[3], pose[7], pose[11]];
+    if (center && previous) path.push(...previous, ...center);
+    previous = center;
+  }
+  const frustum = [];
+  const pose = state.pose;
+  if (pose && state.K) {
+    const center = [pose[3], pose[7], pose[11]];
+    const [w, h] = state.size, K = state.K, d = 0.12;
+    const corners = [[0,0], [w,0], [w,h], [0,h]].map(([u, v]) => {
+      const c = [(u - K[0][2]) / K[0][0] * d, (v - K[1][2]) / K[1][1] * d, d];
+      return [0, 1, 2].map(r => pose[4*r]*c[0] + pose[4*r+1]*c[1] + pose[4*r+2]*c[2] + center[r]);
+    });
+    for (let i = 0; i < 4; i++) frustum.push(...center, ...corners[i], ...corners[i], ...corners[(i+1)%4]);
+  }
+  return [path, frustum];
+}
+
+function draw() {
+  const scale = window.devicePixelRatio || 1;
+  const width = Math.round(canvas.clientWidth * scale), height = Math.round(canvas.clientHeight * scale);
+  if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+  gl.viewport(0, 0, width, height);
+  gl.clearColor(0.035, 0.05, 0.065, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  let target = camera.target, eye = add(target, [
+    Math.cos(camera.pitch) * Math.sin(camera.yaw), -Math.sin(camera.pitch),
+    -Math.cos(camera.pitch) * Math.cos(camera.yaw)], camera.distance);
+  if ($("follow").checked && state.pose) {
+    const p = state.pose, center = [p[3], p[7], p[11]], forward = [p[2], p[6], p[10]];
+    eye = add(add(center, forward, -0.75), [0, -1, 0], 0.35);
+    target = add(center, forward, 1.1);
+  }
+  const vp = viewProjection(eye, target, width / height);
+  if (map.used) {
+    gl.bindVertexArray(pointArray);
+    if (map.dirty) {
+      [[map.xyz, 3], [map.rgb, 3], [map.count, 1]].forEach(([data, w], i) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffers[i]);
+        gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, map.used * w), gl.DYNAMIC_DRAW);
+      });
+      map.dirty = false;
+    }
+    gl.useProgram(pointProgram);
+    gl.uniformMatrix4fv(uniform(pointProgram, "vp"), false, vp);
+    gl.uniform1f(uniform(pointProgram, "minobs"), +$("minobs").value);
+    gl.uniform1f(uniform(pointProgram, "size"), +$("psize").value / 1000 * height);
+    gl.uniform1f(uniform(pointProgram, "mode"), +$("colormode").value);
+    gl.drawArrays(gl.POINTS, 0, map.used);
+  }
+  const [path, frustum] = lineVertices();
+  gl.useProgram(lineProgram);
+  gl.uniformMatrix4fv(uniform(lineProgram, "vp"), false, vp);
+  gl.bindVertexArray(lineArray);
+  gl.bindBuffer(gl.ARRAY_BUFFER, lineBuffer);
+  for (const [vertices, color, overlay] of [[path, [1, .66, .15], true], [frustum, [.25, .95, .85], true]]) {
+    if (!vertices.length) continue;
+    if (overlay) gl.disable(gl.DEPTH_TEST);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.DYNAMIC_DRAW);
+    gl.uniform3fv(uniform(lineProgram, "color"), color);
+    gl.drawArrays(gl.LINES, 0, vertices.length / 3);
+  }
+  gl.bindVertexArray(null);
+}
+
+let drag = null;
+canvas.addEventListener("pointerdown", e => {
+  drag = {x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2};
+  canvas.setPointerCapture(e.pointerId);
+  $("follow").checked = false;
+});
+canvas.addEventListener("pointerup", () => drag = null);
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.pan) {
+    const right = [Math.cos(camera.yaw), 0, Math.sin(camera.yaw)], k = camera.distance / 700;
+    camera.target = add(add(camera.target, right, -dx * k), [0, 1, 0], -dy * k);
+  } else {
+    camera.yaw -= dx * 0.007;
+    camera.pitch = Math.max(-1.45, Math.min(1.45, camera.pitch + dy * 0.007));
+  }
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  camera.distance = Math.max(0.2, Math.min(15, camera.distance * Math.exp(e.deltaY * 0.001)));
+}, {passive: false});
+$("resetview").onclick = () => { $("follow").checked = false; homeView(); };
+$("minobs").oninput = () => $("minobsv").value = $("minobs").value;
+
+/* ---------------- session state ---------------- */
+function clearState() {
+  Object.assign(state, {info: null, poses: [], pose: null, K: null, size: null, rows: [], latency: [],
+                        timely: 0, updates: [], mapTimes: [], lastMap: null, rgb: null, stats: {},
+                        end: null, error: null, time: 0, lost: 0, run: 0, longest: 0, losses: 0,
+                        recoveries: 0, recovery: null, warnings: []});
+  map.used = 0; map.dirty = true; camera.framed = false;
+}
+
+function apply(event) {
+  if (event.t !== undefined) state.time = Math.max(state.time, event.t);
+  switch (event.type) {
+    case "start":
+      state.info = event; state.K = event.K; state.size = event.size; state.stats = event; break;
+    case "frame":
+      state.pose = event.pose || state.pose;
+      state.poses.push(event.pose);
+      state.rows.push(event);
+      state.latency.push(event.latency);
+      if (event.pose && event.latency <= state.info.budget_ms) state.timely++;
+      if (!event.pose) {
+        if (state.run === 0) state.losses++;
+        state.lost++; state.run++; state.longest = Math.max(state.longest, state.run);
+      } else {
+        if (state.run > 0) { state.recoveries++; state.recovery = {t: event.t, frame: event.i, after: state.run, path: event.path}; }
+        state.run = 0;
+      }
+      state.rgb = event; break;
+    case "map":
+      addVoxels(event); frameMap();
+      state.lastMap = event;
+      state.mapTimes.push(event.t);
+      if (event.ready_ms !== null) state.updates.push(event.ready_ms);
+      break;
+    case "stats": state.stats = event; break;
+    case "end": state.end = event; state.stats = event; break;
+    case "error": state.error = event.message; break;
+    case "warning": state.warnings.push(event.message); break;
+  }
+}
+
+const percentile = (values, q) => {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b), at = (sorted.length - 1) * q, lo = Math.floor(at);
+  return sorted[lo] + (sorted[Math.min(lo + 1, sorted.length - 1)] - sorted[lo]) * (at - lo);
+};
+const number = (v, digits) => v === null || v === undefined ? "—" : v.toFixed(digits);
+function setImage(id, data) {
+  const img = $(id);
+  if (img.dataset.key === data) return;
+  img.dataset.key = data;
+  img.src = data ? "data:image/jpeg;base64," + data : "";
+}
+
+const PATHS = {direct: "пряме LK від опори", retry: "повтор без початкового наближення",
+               chain: "ланцюг від попереднього кадру", reloc: "релокалізація за ключовим кадром"};
+
+function badge() {
+  const info = state.info, el = $("badge");
+  let text = "ОЧІКУВАННЯ", color = "var(--muted)";
+  if (recorded) { text = "▶ ЗАПИС · зараз не обчислюється"; color = "var(--warn)"; }
+  else if (state.error) { text = "✕ ПОМИЛКА"; color = "var(--bad)"; }
+  else if (state.end) { text = "■ ЗАВЕРШЕНО · результати цієї сесії"; color = "var(--blue)"; }
+  else if (info) {
+    text = info.kind === "camera" ? "● НАЖИВО · камера" : "● НАЖИВО · обчислення зараз, вхід із запису";
+    color = "var(--good)";
+  }
+  el.textContent = text; el.style.color = color;
+}
+
+function refresh() {
+  const info = state.info, row = state.rows[state.rows.length - 1], m = state.lastMap;
+  badge();
+  $("source").textContent = state.error || (info ?
+    `${info.source} · ${info.hz} Гц · DA3 ${info.process_res}px, кожен ${info.interval}-й кадр, крок ${info.stride}, воксель ${info.voxel_size_m * 100} см · трекер ${info.tracker}${info.serial ? " · ПОСЛІДОВНИЙ режим" : ""}` +
+    (recorded ? ` · записано ${info.started_utc.slice(0, 16).replace("T", " ")} UTC` : "") : "Натисніть «Запустити»");
+  setImage("rgb", state.rgb ? state.rgb.jpeg : "");
+  setImage("depth", m ? m.depth : "");
+  if (info) { $("near").textContent = info.depth_range_m[0] + " м"; $("far").textContent = info.depth_range_m[1] + " м";
+              $("budget").textContent = info.budget_ms.toFixed(1); }
+  $("rgbnote").textContent = row ? `кадр ${row.i} із ${info.frames - 1}` : "—";
+  $("depthnote").textContent = m ? `опорний кадр ${m.i}${row ? ` (відстає на ${Math.max(0, row.i - m.i)})` : ""} · DA3 ${number(m.infer_ms, 0)} мс · оновлюється не щокадру` : "—";
+  const status = $("status");
+  let label = info ? "ІНІЦІАЛІЗАЦІЯ" : "—", color = "var(--muted)";
+  if (row && !row.pose) { label = "✕ ТРЕКІНГ ВТРАЧЕНО"; color = "var(--bad)"; }
+  else if (row && state.recovery && state.time - state.recovery.t < 1.5 && state.recovery.frame <= row.i) {
+    label = "↺ ПОЗУ ВІДНОВЛЕНО"; color = "var(--teal)";
+  }
+  else if (row && row.latency > info.budget_ms) { label = "▲ ПОЗА ІЗ ЗАПІЗНЕННЯМ"; color = "var(--warn)"; }
+  else if (row) { label = "✓ ТРЕКІНГ OK"; color = "var(--good)"; }
+  status.style.color = color;
+  status.innerHTML = "";
+  status.append(label);
+  const small = document.createElement("small");
+  const recovered = label.startsWith("↺");
+  small.textContent = !row ? "стан трекінгу" : recovered
+    ? `після ${state.recovery.after} кадрів без пози · ${PATHS[state.recovery.path] || "відновлено"}`
+    : row.pose
+    ? `${row.inliers} inliers PnP · ${PATHS[row.path] || "пряме LK від опори"} · опора: кадр ${row.ref}`
+    : `пози немає (${state.run} поспіль): кадр не потрапляє в карту${info.tracker === "legacy" ? "; legacy не відновлюється, доки камера не побачить стару опору" : "; шукаємо ключовий кадр"}`;
+  status.append(small);
+  $("p95").textContent = number(percentile(state.latency, 0.95), 1);
+  $("coverage").textContent = state.rows.length ? number(100 * (state.rows.length - state.lost) / state.rows.length, 1) : "—";
+  $("longest").textContent = state.rows.length ? state.longest : "—";
+  $("recoveries").textContent = state.rows.length ? `${state.losses} / ${state.recoveries}` : "—";
+  $("timely").textContent = state.rows.length ? `${state.timely} / ${state.rows.length}` : "—";
+  $("timelyp").textContent = state.rows.length ? `${(100 * state.timely / state.rows.length).toFixed(1)}%` : "";
+  const window_ = 2, recent = state.mapTimes.filter(t => t > state.time - window_).length;
+  $("rate").textContent = state.end && state.mapTimes.length > 1
+    ? number((state.mapTimes.length - 1) / (state.mapTimes[state.mapTimes.length - 1] - state.mapTimes[0]), 1)
+    : state.time > window_ ? number(recent / window_, 1) : "—";
+  $("up95").textContent = number(percentile(state.updates, 0.95), 0);
+  $("voxels").textContent = m ? m.voxels.toLocaleString("uk-UA") : "—";
+  $("fusion").textContent = m ? number(m.fusion_ms, 1) : "—";
+  $("gpu").textContent = number(state.stats.gpu_peak_gb, 2);
+  $("ram").textContent = number(state.stats.ram_gb, 2);
+  if (state.end) {
+    const ate = state.end.ate_rmse_m;
+    $("outcome").innerHTML = "";
+    $("outcome").append(ate === null || ate === undefined
+      ? "Ground truth для цього входу немає, точність не оцінюється."
+      : `ATE RMSE після SE(3): ${(100 * ate).toFixed(2)} см на ${state.end.tracked_after_bootstrap} позах. Обчислено після завершення; ground truth не впливав на роботу.`);
+  } else {
+    $("outcome").textContent = "Метрики точності з'являться після завершення: ground truth читається тільки тоді.";
+  }
+  if (state.warnings.length)
+    $("outcome").append(` ⚠ Попередження: ${state.warnings.length}, останнє: ${state.warnings[state.warnings.length - 1]}`);
+  $("progress").textContent = info ? `${state.rows.length} / ${info.frames - 1} кадрів · ${state.time.toFixed(1)} с` : "";
+  if (!recorded) {
+    const running = info && !state.end && !state.error;
+    $("start").disabled = !!running; $("stop").disabled = !running;
+    $("trackerpick").disabled = $("sourcepick").disabled = $("intervalpick").disabled = !!running;
+    $("start").textContent = state.end || state.error ? "↻ Запустити знову" : "▶ Запустити";
+  }
+  chart();
+}
+
+function chart() {
+  const el = $("chart"), scale = window.devicePixelRatio || 1;
+  el.width = el.clientWidth * scale; el.height = el.clientHeight * scale;
+  const c = el.getContext("2d");
+  c.scale(scale, scale);
+  const w = el.clientWidth, h = el.clientHeight, left = 40, top = 6, bottom = h - 4, ceiling = 100;
+  const budget = state.info ? state.info.budget_ms : 100 / 3;
+  const y = v => bottom - Math.min(v, ceiling) / ceiling * (bottom - top);
+  c.font = "11px Segoe UI, sans-serif"; c.fillStyle = "#9aa5b1"; c.strokeStyle = "#2b3641"; c.lineWidth = 1;
+  for (const v of [0, 50, 100]) {
+    c.beginPath(); c.moveTo(left, y(v)); c.lineTo(w, y(v)); c.stroke();
+    c.fillText(v === ceiling ? "≥100" : v + " мс", 2, Math.max(9, y(v) + 4));
+  }
+  const total = state.info ? state.info.frames - 1 : 1, step = (w - left) / total;
+  state.rows.forEach((row, index) => {
+    const x = left + index * step, late = row.latency > budget;
+    const rescued = row.pose && (row.path === "chain" || row.path === "reloc");
+    c.fillStyle = !row.pose ? "#e5534b" : late ? "#fab219" : rescued ? "#40c4b4" : "#5aa9e6";
+    c.fillRect(x, y(row.latency), Math.max(1, step - (step > 4 ? 2 : 0)), bottom - y(row.latency));
+    if (!row.pose) c.fillText("✕", x - 3, y(row.latency) - 2);
+    else if (late && step > 3) c.fillText("▲", x - 3, y(row.latency) - 2);
+  });
+  c.setLineDash([5, 4]); c.strokeStyle = "#ebeef0";
+  c.beginPath(); c.moveTo(left, y(budget)); c.lineTo(w, y(budget)); c.stroke();
+  c.setLineDash([]);
+}
+
+/* ---------------- live stream or recording ---------------- */
+clearState();
+let stale = true;
+if (recorded) {
+  $("start").style.display = $("stop").style.display = "none";
+  $("trackerpick").parentElement.style.display = $("intervalpick").parentElement.style.display = $("sourcewrap").style.display = "none";
+  $("timeline").style.display = "flex";
+  const duration = recorded.reduce((m, e) => Math.max(m, e.t || 0), 0);
+  let index = 0, clock = 0, playing = true, last = null;
+  const advance = to => {
+    if (to < clock) { clearState(); index = 0; }
+    clock = to;
+    while (index < recorded.length && (recorded[index].t || 0) <= clock) apply(recorded[index++]);
+    state.time = Math.min(clock, duration);
+    stale = true;
+    $("seek").value = duration ? 1000 * clock / duration : 0;
+    $("clock").textContent = `${clock.toFixed(1)} / ${duration.toFixed(1)} с`;
+  };
+  $("play").onclick = () => { if (clock >= duration) advance(0); playing = !playing || clock === 0; $("play").textContent = playing ? "❚❚" : "▶"; };
+  $("seek").oninput = () => { playing = false; $("play").textContent = "▶"; advance(duration * $("seek").value / 1000); };
+  window.seekTo = seconds => { playing = false; advance(seconds); refresh(); draw(); return duration; };
+  const tick = now => {
+    if (playing && last !== null) {
+      advance(Math.min(duration, clock + (now - last) / 1000 * +$("speed").value));
+      if (clock >= duration) { playing = false; $("play").textContent = "↻"; }
+    }
+    last = now;
+    requestAnimationFrame(tick);
+  };
+  advance(0);
+  const start = /[#&]t=([\d.]+)/.exec(location.hash);  // replay.html#t=12.5 opens paused at 12.5 s
+  if (start) { playing = false; $("play").textContent = "▶"; advance(Math.min(duration, +start[1])); }
+  requestAnimationFrame(tick);
+} else {
+  const stream = new EventSource("/events");
+  stream.onmessage = message => {
+    const event = JSON.parse(message.data);
+    if (event.type === "reset") clearState(); else apply(event);
+    stale = true;
+  };
+  stream.onerror = () => { $("source").textContent = "Немає з'єднання з локальним сервером демо"; };
+  $("start").onclick = () => fetch("/start", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({tracker: $("trackerpick").value, source: $("sourcepick").value, interval: +$("intervalpick").value})})
+    .then(r => r.json()).then(r => { if (r.status.startsWith("rejected")) $("source").textContent = r.status; })
+    .catch(() => { $("source").textContent = "Не вдалося надіслати команду на сервер"; });
+  fetch("/config").then(r => r.json()).then(config => {
+    const labels = {legacy: "legacy · оригінал", recovery: "recovery · з відновленням", xyz: "fr1/xyz · проста", desk: "fr1/desk · складна"};
+    const fill = (id, values, current) => {
+      $(id).innerHTML = "";
+      for (const v of values) { const o = document.createElement("option"); o.value = v; o.textContent = labels[v] || v; $(id).append(o); }
+      $(id).value = current;
+    };
+    fill("trackerpick", config.trackers, config.tracker);
+    fill("sourcepick", config.sources, config.source);
+    fill("intervalpick", config.intervals, config.interval);
+    for (const o of $("intervalpick").options) o.textContent = `кожен ${o.value}-й кадр`;
+    if (config.sources.length < 2) $("sourcewrap").style.display = "none";
+  }).catch(() => {});
+  $("stop").onclick = () => fetch("/stop", {method: "POST"});
+}
+(function render() {
+  if (stale) { stale = false; refresh(); }
+  draw();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

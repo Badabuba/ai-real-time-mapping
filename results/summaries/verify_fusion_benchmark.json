@@ -1,0 +1,106 @@
+{
+  "sequence": "tum fr1/xyz",
+  "frames": 200,
+  "process_res": 280,
+  "repeats": 5,
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "python": "3.12.8",
+  "numpy": "1.26.4",
+  "results": [
+    {
+      "stride": 4,
+      "voxel_size_m": 0.02,
+      "keyframes": 34,
+      "median_points_per_keyframe": 3710,
+      "reference": {
+        "median_ms": 5.712899990612641,
+        "p95_ms": 7.168604996695649,
+        "map_mib": 17.479759216308594
+      },
+      "packed": {
+        "median_ms": 0.6374499935191125,
+        "p95_ms": 0.8547299992642363,
+        "map_mib": 3.6332521438598633
+      },
+      "identical_output": true,
+      "voxels": 48316,
+      "speedup": 8.962114752051296
+    },
+    {
+      "stride": 2,
+      "voxel_size_m": 0.02,
+      "keyframes": 34,
+      "median_points_per_keyframe": 14700,
+      "reference": {
+        "median_ms": 15.145150013267994,
+        "p95_ms": 20.59528499521548,
+        "map_mib": 33.42520713806152
+      },
+      "packed": {
+        "median_ms": 1.6610000020591542,
+        "p95_ms": 2.620375002152286,
+        "map_mib": 7.74394416809082
+      },
+      "identical_output": true,
+      "voxels": 91201,
+      "speedup": 9.118091507822058
+    },
+    {
+      "stride": 1,
+      "voxel_size_m": 0.02,
+      "keyframes": 34,
+      "median_points_per_keyframe": 58800,
+      "reference": {
+        "median_ms": 42.564849980408326,
+        "p95_ms": 54.405370011227205,
+        "map_mib": 44.86126232147217
+      },
+      "packed": {
+        "median_ms": 5.73535000148695,
+        "p95_ms": 7.744864989945199,
+        "map_mib": 11.813882827758789
+      },
+      "identical_output": true,
+      "voxels": 127716,
+      "speedup": 7.421491272437243
+    },
+    {
+      "stride": 4,
+      "voxel_size_m": 0.01,
+      "keyframes": 34,
+      "median_points_per_keyframe": 3710,
+      "reference": {
+        "median_ms": 6.58349999866914,
+        "p95_ms": 7.725075003691015,
+        "map_mib": 35.47149658203125
+      },
+      "packed": {
+        "median_ms": 0.9285999985877424,
+        "p95_ms": 1.56477500568144,
+        "map_mib": 7.838945388793945
+      },
+      "identical_output": true,
+      "voxels": 98048,
+      "speedup": 7.089704941505093
+    },
+    {
+      "stride": 2,
+      "voxel_size_m": 0.01,
+      "keyframes": 34,
+      "median_points_per_keyframe": 14700,
+      "reference": {
+        "median_ms": 23.902849992737174,
+        "p95_ms": 28.62750000931555,
+        "map_mib": 86.15661430358887
+      },
+      "packed": {
+        "median_ms": 3.1432999967364594,
+        "p95_ms": 5.9260800058836995,
+        "map_mib": 26.407564163208008
+      },
+      "identical_output": true,
+      "voxels": 243793,
+      "speedup": 7.604380751934075
+    }
+  ]
+}
