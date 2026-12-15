@@ -352,9 +352,18 @@ class Tracker:
         return fit.pose, fit.inliers
 
 
+LEGACY = "legacy"  # the original streaming.track(); selected by name in CLIs and the live viewer
+TRACKER_CHOICES = (LEGACY, *sorted(PRESETS))
+
+
 def make_tracker(name_or_config):
-    """Tracker from a preset name, a TrackerConfig or None (None means the legacy streaming.track)."""
-    if name_or_config is None:
+    """Tracker from a preset name, a TrackerConfig or None.
+
+    None and "legacy" both mean the original streaming.track (no Tracker object is created).
+    A fresh Tracker is returned on every call: trackers are stateful and must not be shared
+    between runs.
+    """
+    if name_or_config is None or name_or_config == LEGACY:
         return None
     if isinstance(name_or_config, TrackerConfig):
         return Tracker(name_or_config)
@@ -363,4 +372,4 @@ def make_tracker(name_or_config):
     return Tracker(PRESETS[name_or_config])
 
 
-__all__ = ["PRESETS", "Fit", "Tracker", "TrackerConfig", "make_tracker"]
+__all__ = ["LEGACY", "PRESETS", "TRACKER_CHOICES", "Fit", "Tracker", "TrackerConfig", "make_tracker"]

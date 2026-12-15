@@ -19,7 +19,11 @@
   button, select { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line);
                    border-radius:7px; padding:5px 14px; cursor:pointer; }
   button.primary { background:var(--orange); border-color:var(--orange); color:#14100a; font-weight:700; }
-  button:disabled { opacity:.4; cursor:default; }
+  button:disabled, select:disabled { opacity:.4; cursor:default; }
+  .pick { display:flex; gap:6px; align-items:center; color:var(--muted); font-size:12px; white-space:nowrap; }
+  .column.right { overflow-y:auto; }
+  .column.right > * { flex:none; }
+  @media (max-height:980px) { #how { display:none; } }
   main { display:grid; grid-template-columns:minmax(260px,22vw) minmax(0,1fr) minmax(250px,18vw); gap:10px; min-height:0; }
   .column { display:flex; flex-direction:column; gap:10px; min-height:0; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:9px 11px; }
@@ -65,6 +69,8 @@
   <h1>Real-Time Mapping with Foundation Models</h1>
   <div id="badge">ОЧІКУВАННЯ</div>
   <div id="source"></div>
+  <label class="pick">трекер <select id="trackerpick" title="legacy — оригінальний трекер; recovery — з відновленням після втрати"></select></label>
+  <label class="pick" id="sourcewrap">вхід <select id="sourcepick"></select></label>
   <button id="start" class="primary">▶ Запустити</button>
   <button id="stop" disabled>■ Зупинити</button>
 </header>
@@ -87,12 +93,15 @@
       <button id="resetview">скинути вид</button>
     </div>
   </div>
-  <div class="column">
+  <div class="column right">
     <div class="card" id="status">—<small>стан трекінгу</small></div>
     <div class="tiles">
       <div class="tile"><span>поза, p95 затримки</span><b id="p95">—</b><i>мс</i></div>
       <div class="tile"><span>бюджет кадру (30 Гц)</span><b id="budget">33.3</b><i>мс</i></div>
       <div class="tile wide"><span>вчасні пози (≤ бюджету)</span><b id="timely">—</b><i id="timelyp"></i></div>
+      <div class="tile"><span>покриття позами</span><b id="coverage">—</b><i>%</i></div>
+      <div class="tile"><span>найдовша втрата</span><b id="longest">—</b><i>кадрів</i></div>
+      <div class="tile"><span>втрат / відновлень</span><b id="recoveries">—</b></div>
       <div class="tile"><span>оновлення карти</span><b id="rate">—</b><i>Гц</i></div>
       <div class="tile"><span>кадр → карта, p95</span><b id="up95">—</b><i>мс</i></div>
       <div class="tile"><span>вокселів у карті</span><b id="voxels">—</b></div>
@@ -113,6 +122,7 @@
 <footer>
   <div class="legend"><b>Затримка відповіді по кадрах</b>
     <em><span class="swatch" style="background:var(--blue)"></span>поза вчасно</em>
+    <em><span class="swatch" style="background:var(--teal)"></span>поза відновлено (chain / reloc)</em>
     <em><span class="swatch" style="background:var(--warn)"></span>▲ із запізненням</em>
     <em><span class="swatch" style="background:var(--bad)"></span>✕ трекінг втрачено</em>
     <em>- - - бюджет 33.3 мс</em><span id="progress" style="margin-left:auto"></span></div>
@@ -342,7 +352,8 @@ $("minobs").oninput = () => $("minobsv").value = $("minobs").value;
 function clearState() {
   Object.assign(state, {info: null, poses: [], pose: null, K: null, size: null, rows: [], latency: [],
                         timely: 0, updates: [], mapTimes: [], lastMap: null, rgb: null, stats: {},
-                        end: null, error: null, time: 0});
+                        end: null, error: null, time: 0, lost: 0, run: 0, longest: 0, losses: 0,
+                        recoveries: 0, recovery: null, warnings: []});
   map.used = 0; map.dirty = true; camera.framed = false;
 }
 
@@ -357,6 +368,13 @@ function apply(event) {
       state.rows.push(event);
       state.latency.push(event.latency);
       if (event.pose && event.latency <= state.info.budget_ms) state.timely++;
+      if (!event.pose) {
+        if (state.run === 0) state.losses++;
+        state.lost++; state.run++; state.longest = Math.max(state.longest, state.run);
+      } else {
+        if (state.run > 0) { state.recoveries++; state.recovery = {t: event.t, frame: event.i, after: state.run, path: event.path}; }
+        state.run = 0;
+      }
       state.rgb = event; break;
     case "map":
       addVoxels(event); frameMap();
@@ -367,6 +385,7 @@ function apply(event) {
     case "stats": state.stats = event; break;
     case "end": state.end = event; state.stats = event; break;
     case "error": state.error = event.message; break;
+    case "warning": state.warnings.push(event.message); break;
   }
 }
 
@@ -382,6 +401,9 @@ function setImage(id, data) {
   img.dataset.key = data;
   img.src = data ? "data:image/jpeg;base64," + data : "";
 }
+
+const PATHS = {direct: "пряме LK від опори", retry: "повтор без початкового наближення",
+               chain: "ланцюг від попереднього кадру", reloc: "релокалізація за ключовим кадром"};
 
 function badge() {
   const info = state.info, el = $("badge");
@@ -400,7 +422,7 @@ function refresh() {
   const info = state.info, row = state.rows[state.rows.length - 1], m = state.lastMap;
   badge();
   $("source").textContent = state.error || (info ?
-    `${info.source} · ${info.hz} Гц · DA3 ${info.process_res}px, кожен ${info.interval}-й кадр, крок ${info.stride}, воксель ${info.voxel_size_m * 100} см${info.serial ? " · ПОСЛІДОВНИЙ режим" : ""}` +
+    `${info.source} · ${info.hz} Гц · DA3 ${info.process_res}px, кожен ${info.interval}-й кадр, крок ${info.stride}, воксель ${info.voxel_size_m * 100} см · трекер ${info.tracker}${info.serial ? " · ПОСЛІДОВНИЙ режим" : ""}` +
     (recorded ? ` · записано ${info.started_utc.slice(0, 16).replace("T", " ")} UTC` : "") : "Натисніть «Запустити»");
   setImage("rgb", state.rgb ? state.rgb.jpeg : "");
   setImage("depth", m ? m.depth : "");
@@ -411,16 +433,26 @@ function refresh() {
   const status = $("status");
   let label = info ? "ІНІЦІАЛІЗАЦІЯ" : "—", color = "var(--muted)";
   if (row && !row.pose) { label = "✕ ТРЕКІНГ ВТРАЧЕНО"; color = "var(--bad)"; }
+  else if (row && state.recovery && state.time - state.recovery.t < 1.5 && state.recovery.frame <= row.i) {
+    label = "↺ ПОЗУ ВІДНОВЛЕНО"; color = "var(--teal)";
+  }
   else if (row && row.latency > info.budget_ms) { label = "▲ ПОЗА ІЗ ЗАПІЗНЕННЯМ"; color = "var(--warn)"; }
   else if (row) { label = "✓ ТРЕКІНГ OK"; color = "var(--good)"; }
   status.style.color = color;
   status.innerHTML = "";
   status.append(label);
   const small = document.createElement("small");
-  small.textContent = !row ? "стан трекінгу" : row.pose
-    ? `${row.inliers} inliers PnP · опора: кадр ${row.ref}` : "пози немає, кадр не потрапляє в карту";
+  const recovered = label.startsWith("↺");
+  small.textContent = !row ? "стан трекінгу" : recovered
+    ? `після ${state.recovery.after} кадрів без пози · ${PATHS[state.recovery.path] || "відновлено"}`
+    : row.pose
+    ? `${row.inliers} inliers PnP · ${PATHS[row.path] || "пряме LK від опори"} · опора: кадр ${row.ref}`
+    : `пози немає (${state.run} поспіль): кадр не потрапляє в карту${info.tracker === "legacy" ? "; legacy не відновлюється, доки камера не побачить стару опору" : "; шукаємо ключовий кадр"}`;
   status.append(small);
   $("p95").textContent = number(percentile(state.latency, 0.95), 1);
+  $("coverage").textContent = state.rows.length ? number(100 * (state.rows.length - state.lost) / state.rows.length, 1) : "—";
+  $("longest").textContent = state.rows.length ? state.longest : "—";
+  $("recoveries").textContent = state.rows.length ? `${state.losses} / ${state.recoveries}` : "—";
   $("timely").textContent = state.rows.length ? `${state.timely} / ${state.rows.length}` : "—";
   $("timelyp").textContent = state.rows.length ? `${(100 * state.timely / state.rows.length).toFixed(1)}%` : "";
   const window_ = 2, recent = state.mapTimes.filter(t => t > state.time - window_).length;
@@ -441,10 +473,13 @@ function refresh() {
   } else {
     $("outcome").textContent = "Метрики точності з'являться після завершення: ground truth читається тільки тоді.";
   }
+  if (state.warnings.length)
+    $("outcome").append(` ⚠ Попередження: ${state.warnings.length}, останнє: ${state.warnings[state.warnings.length - 1]}`);
   $("progress").textContent = info ? `${state.rows.length} / ${info.frames - 1} кадрів · ${state.time.toFixed(1)} с` : "";
   if (!recorded) {
     const running = info && !state.end && !state.error;
     $("start").disabled = !!running; $("stop").disabled = !running;
+    $("trackerpick").disabled = $("sourcepick").disabled = !!running;
     $("start").textContent = state.end || state.error ? "↻ Запустити знову" : "▶ Запустити";
   }
   chart();
@@ -466,7 +501,8 @@ function chart() {
   const total = state.info ? state.info.frames - 1 : 1, step = (w - left) / total;
   state.rows.forEach((row, index) => {
     const x = left + index * step, late = row.latency > budget;
-    c.fillStyle = !row.pose ? "#e5534b" : late ? "#fab219" : "#5aa9e6";
+    const rescued = row.pose && (row.path === "chain" || row.path === "reloc");
+    c.fillStyle = !row.pose ? "#e5534b" : late ? "#fab219" : rescued ? "#40c4b4" : "#5aa9e6";
     c.fillRect(x, y(row.latency), Math.max(1, step - (step > 4 ? 2 : 0)), bottom - y(row.latency));
     if (!row.pose) c.fillText("✕", x - 3, y(row.latency) - 2);
     else if (late && step > 3) c.fillText("▲", x - 3, y(row.latency) - 2);
@@ -481,6 +517,7 @@ clearState();
 let stale = true;
 if (recorded) {
   $("start").style.display = $("stop").style.display = "none";
+  $("trackerpick").parentElement.style.display = $("sourcewrap").style.display = "none";
   $("timeline").style.display = "flex";
   const duration = recorded.reduce((m, e) => Math.max(m, e.t || 0), 0);
   let index = 0, clock = 0, playing = true, last = null;
@@ -514,7 +551,21 @@ if (recorded) {
     stale = true;
   };
   stream.onerror = () => { $("source").textContent = "Немає з'єднання з локальним сервером демо"; };
-  $("start").onclick = () => fetch("/start", {method: "POST"});
+  $("start").onclick = () => fetch("/start", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({tracker: $("trackerpick").value, source: $("sourcepick").value})})
+    .then(r => r.json()).then(r => { if (r.status.startsWith("rejected")) $("source").textContent = r.status; })
+    .catch(() => { $("source").textContent = "Не вдалося надіслати команду на сервер"; });
+  fetch("/config").then(r => r.json()).then(config => {
+    const labels = {legacy: "legacy · оригінал", recovery: "recovery · з відновленням", xyz: "fr1/xyz · проста", desk: "fr1/desk · складна"};
+    const fill = (id, values, current) => {
+      $(id).innerHTML = "";
+      for (const v of values) { const o = document.createElement("option"); o.value = v; o.textContent = labels[v] || v; $(id).append(o); }
+      $(id).value = current;
+    };
+    fill("trackerpick", config.trackers, config.tracker);
+    fill("sourcepick", config.sources, config.source);
+    if (config.sources.length < 2) $("sourcewrap").style.display = "none";
+  }).catch(() => {});
   $("stop").onclick = () => fetch("/stop", {method: "POST"});
 }
 (function render() {

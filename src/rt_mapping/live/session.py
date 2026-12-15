@@ -20,8 +20,11 @@ from rt_mapping.evaluation.trajectory import read_tum_trajectory, trajectory_met
 from rt_mapping.fusion.voxel import write_ply
 from rt_mapping.live.mapping import ColorMapSink
 from rt_mapping.streaming import replay
+from rt_mapping.tracking import LEGACY, PRESETS, make_tracker
+from rt_mapping.tracking_eval import loss_statistics
 
 BUDGET_MS = 1000 / 30
+MAX_DEPTH_FAILURES = 5  # consecutive failed depth references before the session gives up
 DEPTH_RANGE_M = (0.3, 4.0)
 
 
@@ -91,11 +94,15 @@ class _Materializing:
 
 class Session:
     def __init__(self, source, adapter, hub, *, out_dir, interval=3, stride=4, voxel_size_m=0.01,
-                 edge_threshold=None, serial=False, hz=30, resources=lambda: {}):
+                 edge_threshold=None, serial=False, hz=30, tracker=LEGACY, resources=lambda: {}):
+        if tracker != LEGACY and tracker not in PRESETS:
+            raise ValueError(f"unknown tracker {tracker!r}; choose {LEGACY} or one of {sorted(PRESETS)}")
         self.source, self.hub, self.out = source, hub, Path(out_dir)
         self.options = dict(interval=interval, stride=stride, voxel_size_m=voxel_size_m,
                             edge_threshold=edge_threshold, serial=serial, hz=hz,
-                            process_res=adapter.config.process_res)
+                            process_res=adapter.config.process_res, tracker=tracker)
+        self.tracker = make_tracker(tracker)  # fresh state per session; None = original streaming.track
+        self._depth_failures = 0
         adapter.image_root = source.image_root
         self.adapter = adapter
         self.sink = ColorMapSink(_Materializing(adapter, source), source.read_rgb, stride=stride,
@@ -115,11 +122,21 @@ class Session:
         now = perf_counter()
         self._arrivals[row["frame_id"]] = now - row["latency_ms"] / 1000
         self._rows.append(row)
-        self._queue.put(("frame", now, frame, row))
+        path = (self.tracker.info.get("path") if row["T_wc"] is not None else None) if self.tracker else None
+        self._queue.put(("frame", now, frame, row, path))
         if self.stop_requested.is_set() or getattr(self.source, "ended", False):
             raise StopSession
 
+    def _on_depth_error(self, exc):
+        """A failed depth reference must not end a demo: keep tracking on the previous reference."""
+        self._depth_failures += 1
+        self.hub.publish(dict(type="warning", t=round(perf_counter() - self._began, 4),
+                              message=f"depth update skipped: {type(exc).__name__}: {exc}"))
+        if self._depth_failures >= MAX_DEPTH_FAILURES:
+            raise RuntimeError(f"depth model failed {MAX_DEPTH_FAILURES} times in a row") from exc
+
     def _on_update(self, frame, prediction, slots):
+        self._depth_failures = 0
         now = perf_counter()
         points, colors, counts = self.sink.map.voxels(slots)
         self._queue.put(("map", now, frame, prediction, slots, points, colors, counts,
@@ -127,10 +144,10 @@ class Session:
 
     # --- publisher thread ---------------------------------------------------
 
-    def _frame_event(self, now, frame, row):
+    def _frame_event(self, now, frame, row, path):
         pose = row["T_wc"]
         return dict(
-            type="frame", t=round(now - self._began, 4), i=row["frame_id"],
+            type="frame", t=round(now - self._began, 4), i=row["frame_id"], path=path,
             pose=None if pose is None else [round(v, 5) for line in pose[:3] for v in line],
             latency=round(row["latency_ms"], 2), inliers=row["inliers"], ref=row["reference"],
             slot=row["depth_slot"], submitted=row["submitted"],
@@ -187,7 +204,7 @@ class Session:
         try:
             replay(frames, self.source.read_gray, self.sink, self.sink, interval=self.options["interval"],
                    stride=self.options["stride"], hz=self.options["hz"], serial=self.options["serial"],
-                   on_row=self._on_row)
+                   on_row=self._on_row, tracker=self.tracker, on_depth_error=self._on_depth_error)
         except StopSession:
             stopped = "end of input" if getattr(self.source, "ended", False) else "stopped by user"
         except Exception as exc:
@@ -206,9 +223,12 @@ class Session:
         rows = self._rows
         valid = [r for r in rows if r["T_wc"] is not None]
         latency = [r["latency_ms"] for r in rows]
+        loss = loss_statistics([r["T_wc"] is not None for r in rows])
         points, colors = self.sink.map.colored_cloud()
         metrics = dict(
             frames_processed=len(rows), tracked_after_bootstrap=len(valid),
+            pose_rate=loss["pose_rate"], loss_runs=loss["loss_runs"], longest_loss=loss["longest_loss"],
+            unrecovered_runs=loss["unrecovered_runs"],
             timely_poses=sum(r["latency_ms"] <= BUDGET_MS for r in valid),
             p50_ms=float(np.median(latency)), p95_ms=float(np.percentile(latency, 95)),
             depth_slots=sum(r["depth_slot"] for r in rows), completed_updates=len(self._updates),
@@ -225,12 +245,14 @@ class Session:
         else:
             trajectory = dict(error="no ground truth for captured input")
         self.out.mkdir(parents=True, exist_ok=True)
-        (self.out / "frames.json").write_text(json.dumps(dict(rows=rows, update_ready_ms=self._updates)))
+        history = {} if self.tracker is None else dict(tracker_history=self.tracker.history)
+        (self.out / "frames.json").write_text(json.dumps(dict(rows=rows, update_ready_ms=self._updates) | history))
         write_ply(self.out / "map.ply", points)
         write_color_ply(self.out / "map_color.ply", points, colors)
         report = dict(run_id=self.out.name, started_utc=started.isoformat(), source=self.source.label,
                       options=self.options, model=self.adapter.describe(), metrics=metrics,
-                      trajectory=trajectory)
+                      tracker_config=None if self.tracker is None else self.tracker.config.__dict__,
+                      loss_runs=loss["runs"], trajectory=trajectory)
         (self.out / "summary.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n",
                                                encoding="utf-8")
         return report

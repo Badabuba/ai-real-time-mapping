@@ -8,8 +8,13 @@ from pathlib import Path
 VIEWER = Path(__file__).with_name("viewer.html")
 
 
-def make_server(hub, control, port=8765):
-    """control(action) handles 'start' and 'stop' and returns a short status string."""
+def make_server(hub, control, port=8765, config=None):
+    """control(action, options) handles 'start' and 'stop' and returns a short status string.
+
+    options is the JSON object posted by the viewer (for example the chosen tracker), or {}.
+    config (JSON-serialisable) is served at /config so the page can offer the valid choices.
+    """
+    config_body = json.dumps(config or {}).encode()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -36,6 +41,8 @@ def make_server(hub, control, port=8765):
                 return
             if self.path.split("?")[0] == "/":
                 self._send(200, "text/html; charset=utf-8", VIEWER.read_bytes())
+            elif self.path == "/config":
+                self._send(200, "application/json", config_body)
             elif self.path == "/events":
                 self._stream()
             else:
@@ -62,6 +69,20 @@ def make_server(hub, control, port=8765):
             except OSError:  # the browser went away
                 return
 
+        def _options(self):
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > 4096:
+                raise ValueError("request body too large")
+            if not length:
+                return {}
+            try:
+                options = json.loads(self.rfile.read(length))
+            except json.JSONDecodeError as exc:
+                raise ValueError("body is not JSON") from exc
+            if not isinstance(options, dict):
+                raise ValueError("body must be a JSON object")
+            return options
+
         def do_POST(self):
             if not self._local():
                 return
@@ -73,7 +94,12 @@ def make_server(hub, control, port=8765):
             if action not in ("start", "stop"):
                 self.send_error(404)
                 return
-            body = json.dumps(dict(status=control(action))).encode()
+            try:
+                options = self._options()
+            except ValueError as exc:
+                self.send_error(400, str(exc))
+                return
+            body = json.dumps(dict(status=control(action, options))).encode()
             self._send(200, "application/json", body)
 
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)

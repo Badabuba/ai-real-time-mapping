@@ -6,7 +6,6 @@ under image_root before the depth adapter reads it.
 """
 from __future__ import annotations
 
-import json
 import math
 import threading
 from pathlib import Path
@@ -15,40 +14,8 @@ import cv2
 import numpy as np
 
 from rt_mapping.contracts.frame import FrameRecord
-from rt_mapping.data import tum
-from rt_mapping.evaluation.trajectory import associate_timestamps
-from rt_mapping.geometry.projection import back_project
-from rt_mapping.runs.geometry_run import verify_tum_split
-
-TUM_SEQUENCES = {
-    "xyz": ("tum_fr1_xyz.json", "smoke", 200),
-    "desk": ("tum_fr1_desk_development.json", "development", 573),
-}
-
-
-def load_tum(root, name):
-    """Verify the frozen split against its manifest, then return every associated frame."""
-    manifest_name, split, count = TUM_SEQUENCES[name]
-    manifest = json.loads((Path(root) / "data/manifests" / manifest_name).read_text(encoding="utf-8"))
-    folder = Path(root) / manifest["extracted_dir"]
-    verify_tum_split(manifest, folder, split, count, folder.with_suffix(".tgz"))
-    return folder, tum.load_sequence(folder, sequence_id=manifest["sequence_id"])
-
-
-def reference_cloud(folder, items, gt_times, gt_poses):
-    """Evaluation-only GT cloud; same sampling as scripts/compare_streaming.py."""
-    matches = associate_timestamps([x.frame.timestamp_s for x in items], gt_times)
-    chunks = []
-    for i, j in matches:
-        item = items[i]
-        depth = cv2.imread(str(Path(folder) / item.gt_depth_path), cv2.IMREAD_UNCHANGED)
-        if depth is None or depth.dtype != np.uint16:
-            raise ValueError(f"cannot read GT depth {item.gt_depth_path}")
-        z = depth[::8, ::8] / tum.TUM_DEPTH_FACTOR
-        v, u = np.nonzero((z >= 0.1) & (z <= 8))
-        points = back_project(np.column_stack((u, v)) * 8, z[v, u], item.frame.K)
-        chunks.append(points @ gt_poses[j, :3, :3].T + gt_poses[j, :3, 3])
-    return np.vstack(chunks)
+# Sequence loading and the evaluation-only GT cloud live in tracking_eval; re-exported here for the scripts.
+from rt_mapping.tracking_eval import TUM_SEQUENCES, load_tum, reference_cloud  # noqa: F401
 
 
 class TumSource:

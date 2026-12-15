@@ -67,13 +67,15 @@ def track(ref, gray, K, previous=None):
 
 
 def replay(frames, read_gray, adapter, fusion, *, interval=6, stride=4, hz=30, serial=False,
-           on_row=None, tracker=None):
+           on_row=None, tracker=None, on_depth_error=None):
     """Bootstrap frame zero separately. Missed depth slots never delay RGB input.
 
     tracker=None keeps the original track(); a rt_mapping.tracking.Tracker adds the optional
     recovery stages and may ask for extra depth references. Rows keep the same keys either way;
     per-frame tracker diagnostics are in tracker.history. on_row(frame, row), when given, observes
     every row as it is produced (used by the live viewer); its time counts against the next frame.
+    A failing depth reference raises by default; with on_depth_error(exc) the run continues on the
+    previous reference (the live viewer reports it as a warning). Frame 0 always raises.
     """
     if interval < 1 or stride < 1 or hz <= 0 or len(frames) < 2:
         raise ValueError("need two frames and positive interval, stride and rate")
@@ -84,8 +86,14 @@ def replay(frames, read_gray, adapter, fusion, *, interval=6, stride=4, hz=30, s
     pending = None
     pose = None
 
-    def collect(job):
-        reference, done = job.result()
+    def collect(job, current):
+        try:
+            reference, done = job.result()
+        except Exception as exc:
+            if on_depth_error is None:
+                raise
+            on_depth_error(exc)
+            return current
         updates.append(dict(frame_id=reference.frame_id, ready_ms=(done - due) * 1000))
         return reference
 
@@ -97,7 +105,7 @@ def replay(frames, read_gray, adapter, fusion, *, interval=6, stride=4, hz=30, s
             if delay > 0:
                 sleep(delay)
             if pending is not None and pending.done():
-                ref = collect(pending)
+                ref = collect(pending, ref)
                 pending = None
             gray = read_gray(frame)
             if tracker is None:
@@ -113,7 +121,7 @@ def replay(frames, read_gray, adapter, fusion, *, interval=6, stride=4, hz=30, s
                 due = arrival
                 pending = pool.submit(make_reference, frame, gray, pose, adapter, fusion, stride)
                 if serial:
-                    ref = collect(pending)
+                    ref = collect(pending, ref)
                     pending = None
             rows.append(dict(frame_id=frame.frame_id, timestamp_s=frame.timestamp_s,
                              reference=reference_id, inliers=inliers, depth_slot=slot,
@@ -122,5 +130,5 @@ def replay(frames, read_gray, adapter, fusion, *, interval=6, stride=4, hz=30, s
             if on_row is not None:  # observer; its time counts against the next frame
                 on_row(frame, rows[-1])
         if pending is not None:
-            collect(pending)
+            collect(pending, ref)
     return rows, updates, ready - begin, perf_counter() - start

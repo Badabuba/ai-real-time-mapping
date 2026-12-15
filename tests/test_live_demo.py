@@ -135,7 +135,8 @@ def test_viewer_loads_nothing_from_the_network():
 
 def test_server_serves_page_events_and_local_control_only():
     hub, actions = Hub(), []
-    server = make_server(hub, lambda action: actions.append(action) or "ok", port=0)
+    server = make_server(hub, lambda action, options: actions.append((action, options)) or "ok", port=0,
+                         config={"trackers": ["legacy"]})
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     base = f"http://127.0.0.1:{server.server_address[1]}"
@@ -145,13 +146,21 @@ def test_server_serves_page_events_and_local_control_only():
         with urllib.request.urlopen(base + "/events", timeout=5) as stream:
             lines = [stream.readline() for _ in range(3)]
         assert lines[0] == b'data: {"type":"reset"}\n' and lines[2] == b'data: {"type":"stats"}\n'
+        assert json.loads(urllib.request.urlopen(base + "/config", timeout=5).read()) == {"trackers": ["legacy"]}
         urllib.request.urlopen(urllib.request.Request(base + "/start", method="POST"), timeout=5)
+        body = json.dumps({"tracker": "recovery"}).encode()
+        urllib.request.urlopen(urllib.request.Request(
+            base + "/start", data=body, method="POST", headers={"Content-Type": "application/json"}), timeout=5)
+        for bad in (b"not json", b"[1]"):
+            with pytest.raises(urllib.error.HTTPError) as error:
+                urllib.request.urlopen(urllib.request.Request(base + "/start", data=bad, method="POST"), timeout=5)
+            assert error.value.code == 400
         for headers in ({"Origin": "http://evil.example"}, {"Host": "evil.example"}):
             with pytest.raises(urllib.error.HTTPError) as error:
                 urllib.request.urlopen(urllib.request.Request(base + "/stop", method="POST",
                                                               headers=headers), timeout=5)
             assert error.value.code == 403
-        assert actions == ["start"]
+        assert actions == [("start", {}), ("start", {"tracker": "recovery"})]
     finally:
         server.shutdown()
         server.server_close()
@@ -178,3 +187,75 @@ def test_capture_source_reads_a_video_file(tmp_path):
 def test_field_of_view_bounds():
     with pytest.raises(ValueError):
         pinhole_from_fov(640, 480, 5)
+
+
+class FlakyAdapter(FakeAdapter):
+    """Depth model that fails on the listed call numbers (1 = the bootstrap frame)."""
+
+    def __init__(self, failing):
+        self.calls, self.failing = 0, failing
+
+    def predict(self, frame):
+        self.calls += 1
+        if self.calls in self.failing:
+            raise ValueError("insufficient valid corners for depth reference")
+        return make_prediction()
+
+
+def test_tracker_choices_include_legacy_and_recovery():
+    from rt_mapping.tracking import TRACKER_CHOICES, make_tracker
+
+    assert {"legacy", "recovery"} <= set(TRACKER_CHOICES)
+    assert make_tracker("legacy") is None
+    assert make_tracker("recovery") is not make_tracker("recovery")  # never share state between runs
+
+
+@pytest.mark.parametrize("name", ["legacy", "recovery"])
+def test_session_runs_with_either_tracker_and_records_it(tmp_path, name):
+    hub = Hub()
+    session = Session(FakeSource(tmp_path), FakeAdapter(), hub, out_dir=tmp_path / "run", interval=3,
+                      serial=True, hz=1000, tracker=name)
+    report = session.run()
+    frames = [json.loads(e) for e in hub.events if json.loads(e)["type"] == "frame"]
+    assert len(frames) == 12 and all("path" in f for f in frames)
+    assert report["options"]["tracker"] == name
+    assert (report["tracker_config"] is None) == (name == "legacy")
+    metrics = report["metrics"]
+    assert metrics["pose_rate"] == 1 and metrics["longest_loss"] == 0 and metrics["loss_runs"] == 0
+    saved = json.loads((tmp_path / "run" / "frames.json").read_text())
+    assert ("tracker_history" in saved) == (name != "legacy")
+    if name == "recovery":
+        assert {f["path"] for f in frames} <= {"direct", "retry", "chain", "reloc"}
+        assert len(saved["tracker_history"]) == 12
+
+
+def test_session_rejects_an_unknown_tracker(tmp_path):
+    with pytest.raises(ValueError, match="unknown tracker"):
+        Session(FakeSource(tmp_path), FakeAdapter(), Hub(), out_dir=tmp_path / "run", tracker="nope")
+
+
+def test_one_failed_depth_update_is_a_warning_not_the_end_of_the_session(tmp_path):
+    hub = Hub()
+    session = Session(FakeSource(tmp_path), FlakyAdapter({3}), hub, out_dir=tmp_path / "run", interval=2,
+                      serial=True, hz=1000)
+    report = session.run()
+    kinds = [json.loads(e)["type"] for e in hub.events]
+    assert kinds.count("warning") == 1 and "error" not in kinds and kinds[-1] == "end"
+    assert report["metrics"]["frames_processed"] == 12
+
+
+def test_repeated_depth_failures_end_the_session_with_an_error_event(tmp_path):
+    hub = Hub()
+    session = Session(FakeSource(tmp_path, 30), FlakyAdapter(set(range(2, 100))), hub,
+                      out_dir=tmp_path / "run", interval=2, serial=True, hz=1000)
+    with pytest.raises(RuntimeError, match="failed 5 times"):
+        session.run()
+    kinds = [json.loads(e)["type"] for e in hub.events]
+    assert kinds.count("warning") == 5 and kinds[-1] == "error"
+
+
+def test_replay_depth_errors_raise_without_a_handler():
+    frames = FakeSource(None, 7).frames
+    with pytest.raises(ValueError, match="insufficient"):
+        streaming.replay(frames, lambda _: GRAY, FlakyAdapter({2}), VoxelFusion(), interval=2,
+                         serial=True, hz=1000)
