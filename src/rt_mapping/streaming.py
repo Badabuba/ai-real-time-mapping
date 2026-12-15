@@ -67,8 +67,14 @@ def track(ref, gray, K, previous=None):
 
 
 def replay(frames, read_gray, adapter, fusion, *, interval=6, stride=4, hz=30, serial=False,
-           on_row=None):
-    """Bootstrap frame zero separately. Missed depth slots never delay RGB input."""
+           on_row=None, tracker=None):
+    """Bootstrap frame zero separately. Missed depth slots never delay RGB input.
+
+    tracker=None keeps the original track(); a rt_mapping.tracking.Tracker adds the optional
+    recovery stages and may ask for extra depth references. Rows keep the same keys either way;
+    per-frame tracker diagnostics are in tracker.history. on_row(frame, row), when given, observes
+    every row as it is produced (used by the live viewer); its time counts against the next frame.
+    """
     if interval < 1 or stride < 1 or hz <= 0 or len(frames) < 2:
         raise ValueError("need two frames and positive interval, stride and rate")
     begin = perf_counter()
@@ -94,10 +100,15 @@ def replay(frames, read_gray, adapter, fusion, *, interval=6, stride=4, hz=30, s
                 ref = collect(pending)
                 pending = None
             gray = read_gray(frame)
-            pose, inliers = track(ref, gray, frame.K, pose)
+            if tracker is None:
+                pose, inliers = track(ref, gray, frame.K, pose)
+            else:
+                pose, inliers = tracker.track(ref, gray, frame.K, pose, frame_id=frame.frame_id)
             reference_id = ref.frame_id
             slot = (i + 1) % interval == 0
-            submit = slot and pending is None and pose is not None
+            wanted = tracker is not None and tracker.want_reference
+            allowed = tracker is None or tracker.can_submit
+            submit = (slot or wanted) and pending is None and pose is not None and allowed
             if submit:
                 due = arrival
                 pending = pool.submit(make_reference, frame, gray, pose, adapter, fusion, stride)
