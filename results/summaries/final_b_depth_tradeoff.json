@@ -1,0 +1,333 @@
+{
+  "schema": "rt_mapping.depth_tradeoff/v1",
+  "status": "compared",
+  "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+  "code_version": {
+    "status": "declared_equal",
+    "src_rt_mapping_280": "030ea9d630d48da3670519ccbb233228760b1748",
+    "src_rt_mapping_384": "030ea9d630d48da3670519ccbb233228760b1748"
+  },
+  "groups": {
+    "280": {
+      "source": {
+        "file": "final_b_comparison_280.json",
+        "sha256_lf": "37441bda5a7a66331a36fab12c7ba9fa6e6f6fdecd58835d193e06485eae9977"
+      },
+      "skipped_serial_runs": 0,
+      "runs": [
+        {
+          "run_id": "preview_20261215T142626224535Z",
+          "process_res": 280,
+          "timely_poses": 197,
+          "poses_after_bootstrap": 199,
+          "timely_share": 0.9899497487437185,
+          "lost_poses": 2,
+          "lost_frame_ids": [
+            91,
+            92
+          ],
+          "completed_updates": 33,
+          "scheduled_updates": 33,
+          "completed_share": 1.0,
+          "update_p95_ms": 92.76217333972454,
+          "update_median_ms": 80.25003332295455,
+          "update_max_ms": 164.94743333896622,
+          "response_p95_ms": 15.401136665605009,
+          "ate_rmse_cm": 3.224027978371688,
+          "matched_poses": 195,
+          "chamfer_l1_m": 0.08943054437019074,
+          "f1_5cm": 0.4451112479678553,
+          "precision_5cm": 0.37383290018288573,
+          "recall_5cm": 0.5499743018673976,
+          "estimate_points": 41556,
+          "missing": {}
+        },
+        {
+          "run_id": "preview_20261215T142732210643Z",
+          "process_res": 280,
+          "timely_poses": 197,
+          "poses_after_bootstrap": 199,
+          "timely_share": 0.9899497487437185,
+          "lost_poses": 2,
+          "lost_frame_ids": [
+            91,
+            92
+          ],
+          "completed_updates": 33,
+          "scheduled_updates": 33,
+          "completed_share": 1.0,
+          "update_p95_ms": 120.71281335083759,
+          "update_median_ms": 79.05593333998695,
+          "update_max_ms": 167.98213333822787,
+          "response_p95_ms": 14.607496684766375,
+          "ate_rmse_cm": 3.226480006432096,
+          "matched_poses": 195,
+          "chamfer_l1_m": 0.08924435369916331,
+          "f1_5cm": 0.4459338776362294,
+          "precision_5cm": 0.3741237684580734,
+          "recall_5cm": 0.551858831591571,
+          "estimate_points": 41513,
+          "missing": {}
+        }
+      ],
+      "ranges": {
+        "update_p95_ms": {
+          "min": 92.76217333972454,
+          "max": 120.71281335083759
+        },
+        "timely_share": {
+          "min": 0.9899497487437185,
+          "max": 0.9899497487437185
+        },
+        "lost_poses": {
+          "min": 2,
+          "max": 2
+        },
+        "completed_share": {
+          "min": 1.0,
+          "max": 1.0
+        },
+        "response_p95_ms": {
+          "min": 14.607496684766375,
+          "max": 15.401136665605009
+        },
+        "ate_rmse_cm": {
+          "min": 3.224027978371688,
+          "max": 3.226480006432096
+        },
+        "chamfer_l1_m": {
+          "min": 0.08924435369916331,
+          "max": 0.08943054437019074
+        },
+        "f1_5cm": {
+          "min": 0.4451112479678553,
+          "max": 0.4459338776362294
+        },
+        "precision_5cm": {
+          "min": 0.37383290018288573,
+          "max": 0.3741237684580734
+        },
+        "recall_5cm": {
+          "min": 0.5499743018673976,
+          "max": 0.551858831591571
+        }
+      }
+    },
+    "384": {
+      "source": {
+        "file": "final_b_comparison_384.json",
+        "sha256_lf": "ffe4fef4fb85ecb1dae9e11df2d9e4d5c91f86431c2feb467de08e6cb0be40a5"
+      },
+      "skipped_serial_runs": 0,
+      "runs": [
+        {
+          "run_id": "preview_20261215T142648095050Z",
+          "process_res": 384,
+          "timely_poses": 196,
+          "poses_after_bootstrap": 199,
+          "timely_share": 0.9849246231155779,
+          "lost_poses": 3,
+          "lost_frame_ids": [
+            91,
+            92,
+            93
+          ],
+          "completed_updates": 32,
+          "scheduled_updates": 33,
+          "completed_share": 0.9696969696969697,
+          "update_p95_ms": 116.51128830271773,
+          "update_median_ms": 107.22498332324903,
+          "update_max_ms": 217.82363331294619,
+          "response_p95_ms": 16.290753311477594,
+          "ate_rmse_cm": 2.6447282583136604,
+          "matched_poses": 194,
+          "chamfer_l1_m": 0.07485517867783888,
+          "f1_5cm": 0.4916578670931087,
+          "precision_5cm": 0.39565746672254487,
+          "recall_5cm": 0.6491690937125235,
+          "estimate_points": 50109,
+          "missing": {}
+        },
+        {
+          "run_id": "preview_20261215T142709547296Z",
+          "process_res": 384,
+          "timely_poses": 196,
+          "poses_after_bootstrap": 199,
+          "timely_share": 0.9849246231155779,
+          "lost_poses": 3,
+          "lost_frame_ids": [
+            91,
+            92,
+            93
+          ],
+          "completed_updates": 32,
+          "scheduled_updates": 33,
+          "completed_share": 0.9696969696969697,
+          "update_p95_ms": 116.45045835030032,
+          "update_median_ms": 106.84353332908358,
+          "update_max_ms": 215.2597333479207,
+          "response_p95_ms": 14.845773359411394,
+          "ate_rmse_cm": 2.640558042309247,
+          "matched_poses": 194,
+          "chamfer_l1_m": 0.07464149506652128,
+          "f1_5cm": 0.4920401038146938,
+          "precision_5cm": 0.3955174818208985,
+          "recall_5cm": 0.6508823025526812,
+          "estimate_points": 50195,
+          "missing": {}
+        }
+      ],
+      "ranges": {
+        "update_p95_ms": {
+          "min": 116.45045835030032,
+          "max": 116.51128830271773
+        },
+        "timely_share": {
+          "min": 0.9849246231155779,
+          "max": 0.9849246231155779
+        },
+        "lost_poses": {
+          "min": 3,
+          "max": 3
+        },
+        "completed_share": {
+          "min": 0.9696969696969697,
+          "max": 0.9696969696969697
+        },
+        "response_p95_ms": {
+          "min": 14.845773359411394,
+          "max": 16.290753311477594
+        },
+        "ate_rmse_cm": {
+          "min": 2.640558042309247,
+          "max": 2.6447282583136604
+        },
+        "chamfer_l1_m": {
+          "min": 0.07464149506652128,
+          "max": 0.07485517867783888
+        },
+        "f1_5cm": {
+          "min": 0.4916578670931087,
+          "max": 0.4920401038146938
+        },
+        "precision_5cm": {
+          "min": 0.3955174818208985,
+          "max": 0.39565746672254487
+        },
+        "recall_5cm": {
+          "min": 0.6491690937125235,
+          "max": 0.6508823025526812
+        }
+      }
+    }
+  },
+  "comparison": {
+    "update_p95_ms": {
+      "unit": "ms",
+      "better": "lower",
+      "result": "ranges_overlap",
+      "difference_384_minus_280": {
+        "min": -4.262355000537269,
+        "max": 23.74911496299319
+      }
+    },
+    "timely_share": {
+      "unit": "fraction",
+      "better": "higher",
+      "result": "all_384_worse",
+      "difference_384_minus_280": {
+        "min": -0.005025125628140614,
+        "max": -0.005025125628140614
+      }
+    },
+    "lost_poses": {
+      "unit": "poses",
+      "better": "lower",
+      "result": "all_384_worse",
+      "difference_384_minus_280": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    "completed_share": {
+      "unit": "fraction",
+      "better": "higher",
+      "result": "all_384_worse",
+      "difference_384_minus_280": {
+        "min": -0.030303030303030276,
+        "max": -0.030303030303030276
+      }
+    },
+    "response_p95_ms": {
+      "unit": "ms",
+      "better": "lower",
+      "result": "ranges_overlap",
+      "difference_384_minus_280": {
+        "min": -0.5553633061936143,
+        "max": 1.68325662671122
+      }
+    },
+    "ate_rmse_cm": {
+      "unit": "cm",
+      "better": "lower",
+      "result": "all_384_better",
+      "difference_384_minus_280": {
+        "min": -0.585921964122849,
+        "max": -0.5792997200580277
+      }
+    },
+    "chamfer_l1_m": {
+      "unit": "m",
+      "better": "lower",
+      "result": "all_384_better",
+      "difference_384_minus_280": {
+        "min": -0.014789049303669463,
+        "max": -0.014389175021324432
+      }
+    },
+    "f1_5cm": {
+      "unit": "fraction",
+      "better": "higher",
+      "result": "all_384_better",
+      "difference_384_minus_280": {
+        "min": 0.04572398945687933,
+        "max": 0.046928855846838535
+      }
+    },
+    "precision_5cm": {
+      "unit": "fraction",
+      "better": "higher",
+      "result": "all_384_better",
+      "difference_384_minus_280": {
+        "min": 0.02139371336282514,
+        "max": 0.02182456653965914
+      }
+    },
+    "recall_5cm": {
+      "unit": "fraction",
+      "better": "higher",
+      "result": "all_384_better",
+      "difference_384_minus_280": {
+        "min": 0.0973102621209525,
+        "max": 0.1009080006852836
+      }
+    }
+  },
+  "tracking_facts": {
+    "lost_frame_sets_identical": false,
+    "runs_384_losing_more_poses": [
+      "preview_20261215T142648095050Z",
+      "preview_20261215T142709547296Z"
+    ],
+    "runs_384_with_lower_timely_share": [
+      "preview_20261215T142648095050Z",
+      "preview_20261215T142709547296Z"
+    ]
+  },
+  "limitations": [
+    "update_p95_ms runs from scheduled frame arrival to the end of fusion; it is not DA3 inference time",
+    "One 200-frame fr1/xyz replay per run; repeats do not show generalization to other sequences",
+    "ATE uses only tracked poses matched to ground truth, so different lost frames mean different samples",
+    "Fusion stride is fixed in model pixels, so a higher process_res also adds more points per update"
+  ]
+}
