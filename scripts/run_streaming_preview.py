@@ -16,6 +16,7 @@ from rt_mapping.evaluation.trajectory import read_tum_trajectory, trajectory_met
 from rt_mapping.fusion.voxel import VoxelFusion, write_ply
 from rt_mapping.runs.geometry_run import verify_tum_split
 from rt_mapping.streaming import replay
+from rt_mapping.tracking import PRESETS, make_tracker
 
 
 def main():
@@ -24,6 +25,8 @@ def main():
     parser.add_argument("--stride", type=int, default=4)
     parser.add_argument("--process-res", type=int, default=280)
     parser.add_argument("--serial", action="store_true")
+    parser.add_argument("--tracker", choices=["legacy", *sorted(PRESETS)], default="legacy",
+                        help="legacy = original streaming.track (default); others are rt_mapping.tracking presets")
     args = parser.parse_args()
     if min(args.interval, args.stride) < 1 or args.process_res < 14:
         parser.error("interval and stride must be positive, resolution >= 14")
@@ -44,10 +47,13 @@ def main():
             raise OSError(frame.image_path)
         return gray
 
+    tracker = None if args.tracker == "legacy" else make_tracker(args.tracker)
     rows, updates, bootstrap, elapsed = replay(
         [x.frame for x in inputs], read_gray, adapter, fusion, interval=args.interval,
-        stride=args.stride, serial=args.serial)
-    (out / "frames.json").write_text(json.dumps(dict(rows=rows, updates=updates)))
+        stride=args.stride, serial=args.serial,
+        tracker=tracker)
+    (out / "frames.json").write_text(json.dumps(dict(rows=rows, updates=updates) | (
+        {} if tracker is None else dict(tracker_history=tracker.history))))
     points, _ = fusion.cloud()
     write_ply(out / "map.ply", points)
     valid = [r for r in rows if r["T_wc"] is not None]
@@ -66,6 +72,7 @@ def main():
     except ValueError as exc:
         trajectory = dict(error=str(exc))
     report = dict(run_id=out.name, options=vars(args), model=adapter.describe(),
+                  tracker_config=None if args.tracker == "legacy" else PRESETS[args.tracker].__dict__,
                   archive_sha256=manifest["source"]["archive_sha256"], metrics=metrics, trajectory=trajectory)
     (out / "summary.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(out, metrics, trajectory.get("ate_rmse_m"))
