@@ -1,0 +1,278 @@
+{
+ "note": "Baseline tracker with one gate changed; deterministic simulation on cached DA3 depth.",
+ "results": [
+  {
+   "sequence": "desk",
+   "frames": 572,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 25
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 27,
+   "lost": 545,
+   "loss_runs": 2,
+   "longest_loss": 543,
+   "ate_rmse_m": 0.01126545540596351,
+   "rpe_translation_rmse_m": 0.01251894842582686
+  },
+  {
+   "sequence": "desk",
+   "frames": 572,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 25
+   },
+   "interval": 6,
+   "delay_frames": 4,
+   "posed": 25,
+   "lost": 547,
+   "loss_runs": 3,
+   "longest_loss": 543,
+   "ate_rmse_m": 0.012120172906386941,
+   "rpe_translation_rmse_m": 0.013489537320388474
+  },
+  {
+   "sequence": "desk",
+   "frames": 572,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 40
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 23,
+   "lost": 549,
+   "loss_runs": 1,
+   "longest_loss": 549,
+   "ate_rmse_m": 0.013801264240380856,
+   "rpe_translation_rmse_m": 0.016010881413264746
+  },
+  {
+   "sequence": "desk",
+   "frames": 572,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 40
+   },
+   "interval": 6,
+   "delay_frames": 4,
+   "posed": 22,
+   "lost": 550,
+   "loss_runs": 2,
+   "longest_loss": 549,
+   "ate_rmse_m": 0.01578756514162558,
+   "rpe_translation_rmse_m": 0.02251161377624681
+  },
+  {
+   "sequence": "desk",
+   "frames": 572,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 80
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 23,
+   "lost": 549,
+   "loss_runs": 1,
+   "longest_loss": 549,
+   "ate_rmse_m": 0.011975134280658358,
+   "rpe_translation_rmse_m": 0.012612336451725041
+  },
+  {
+   "sequence": "desk",
+   "frames": 572,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 80
+   },
+   "interval": 6,
+   "delay_frames": 4,
+   "posed": 22,
+   "lost": 550,
+   "loss_runs": 2,
+   "longest_loss": 549,
+   "ate_rmse_m": 0.010491959560423456,
+   "rpe_translation_rmse_m": 0.013189943635599477
+  },
+  {
+   "sequence": "xyz",
+   "frames": 199,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 40
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 199,
+   "lost": 0,
+   "loss_runs": 0,
+   "longest_loss": 0,
+   "ate_rmse_m": 0.03118172922022384,
+   "rpe_translation_rmse_m": 0.006450167722391559
+  },
+  {
+   "sequence": "xyz",
+   "frames": 199,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 80
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 199,
+   "lost": 0,
+   "loss_runs": 0,
+   "longest_loss": 0,
+   "ate_rmse_m": 0.03393375873362484,
+   "rpe_translation_rmse_m": 0.006679886553676382
+  },
+  {
+   "sequence": "xyz",
+   "frames": 199,
+   "tracker": "baseline",
+   "overrides": {
+    "min_inlier_fraction": 0.1,
+    "reproj_px": 6
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 199,
+   "lost": 0,
+   "loss_runs": 0,
+   "longest_loss": 0,
+   "ate_rmse_m": 0.03396682676445247,
+   "rpe_translation_rmse_m": 0.0065035624714424554
+  },
+  {
+   "sequence": "xyz",
+   "frames": 199,
+   "tracker": "baseline",
+   "overrides": {
+    "min_inlier_fraction": 0.2
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 199,
+   "lost": 0,
+   "loss_runs": 0,
+   "longest_loss": 0,
+   "ate_rmse_m": 0.03211305530583597,
+   "rpe_translation_rmse_m": 0.007048239687782631
+  },
+  {
+   "sequence": "xyz",
+   "frames": 199,
+   "tracker": "baseline",
+   "overrides": {
+    "reproj_px": 6
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 199,
+   "lost": 0,
+   "loss_runs": 0,
+   "longest_loss": 0,
+   "ate_rmse_m": 0.03396682676445247,
+   "rpe_translation_rmse_m": 0.0065035624714424554
+  },
+  {
+   "sequence": "xyz",
+   "frames": 791,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 25
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 749,
+   "lost": 42,
+   "loss_runs": 4,
+   "longest_loss": 37,
+   "ate_rmse_m": 0.03474120691607432,
+   "rpe_translation_rmse_m": 0.008185117429699854
+  },
+  {
+   "sequence": "xyz",
+   "frames": 791,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 25
+   },
+   "interval": 6,
+   "delay_frames": 4,
+   "posed": 742,
+   "lost": 49,
+   "loss_runs": 8,
+   "longest_loss": 37,
+   "ate_rmse_m": 0.03599379161555043,
+   "rpe_translation_rmse_m": 0.009111978291798259
+  },
+  {
+   "sequence": "xyz",
+   "frames": 791,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 40
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 700,
+   "lost": 91,
+   "loss_runs": 3,
+   "longest_loss": 52,
+   "ate_rmse_m": 0.04254911938626292,
+   "rpe_translation_rmse_m": 0.0075623732634962455
+  },
+  {
+   "sequence": "xyz",
+   "frames": 791,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 40
+   },
+   "interval": 6,
+   "delay_frames": 4,
+   "posed": 698,
+   "lost": 93,
+   "loss_runs": 5,
+   "longest_loss": 52,
+   "ate_rmse_m": 0.042255596444333805,
+   "rpe_translation_rmse_m": 0.007970800186164426
+  },
+  {
+   "sequence": "xyz",
+   "frames": 791,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 80
+   },
+   "interval": 6,
+   "delay_frames": 3,
+   "posed": 718,
+   "lost": 73,
+   "loss_runs": 2,
+   "longest_loss": 41,
+   "ate_rmse_m": 0.0346929144080376,
+   "rpe_translation_rmse_m": 0.0076296026944656994
+  },
+  {
+   "sequence": "xyz",
+   "frames": 791,
+   "tracker": "baseline",
+   "overrides": {
+    "lk_error_px": 80
+   },
+   "interval": 6,
+   "delay_frames": 4,
+   "posed": 717,
+   "lost": 74,
+   "loss_runs": 3,
+   "longest_loss": 41,
+   "ate_rmse_m": 0.035567457538927295,
+   "rpe_translation_rmse_m": 0.00801565845442606
+  }
+ ]
+}
