@@ -1,0 +1,102 @@
+{
+  "run_id": "preview_20261215T142603805286Z",
+  "options": {
+    "interval": 6,
+    "stride": 4,
+    "process_res": 280,
+    "serial": true
+  },
+  "model": {
+    "model": {
+      "repo": "depth-anything/DA3METRIC-LARGE",
+      "revision": "4010e39f3634a45bc60553321fb49fb760bd594e",
+      "checkpoint": "model.safetensors@sha256:bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+      "dtype": "bfloat16"
+    },
+    "environment": {
+      "python": "3.12.8",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "numpy": "1.26.4",
+      "torch": "2.7.1+cu118",
+      "cuda_runtime": "11.8",
+      "depth_anything_3": "0.0.0+git3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+      "huggingface_hub": "0.36.0",
+      "opencv": "4.11.0.86",
+      "pillow": "11.2.1"
+    },
+    "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+    "config": {
+      "repo": "depth-anything/DA3METRIC-LARGE",
+      "revision": "4010e39f3634a45bc60553321fb49fb760bd594e",
+      "device": "cuda",
+      "dtype": "bfloat16",
+      "process_res": 280,
+      "process_res_method": "upper_bound_resize",
+      "seed": 0,
+      "local_files_only": true,
+      "autocast_dtype": "bfloat16",
+      "weights_dtype": "float32",
+      "checkpoint_file": "model.safetensors",
+      "checkpoint_sha256": "bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+      "k_convention": "pixel_centers_integer",
+      "metric_conversion": "raw * mean(fx, fy) / 300 (processed K)",
+      "timing_scope": "one DA3 inference() call (preprocess + forward + postprocess), CUDA-synchronized; image decode excluded"
+    }
+  },
+  "archive_sha256": "a0236d97b8c30cd93b653656d2b6c293ff7c982a4130ef2a1a8beecdb124ef98",
+  "metrics": {
+    "inputs": 200,
+    "tracked_after_bootstrap": 199,
+    "timely_poses": 97,
+    "p50_ms": 33.75786668038927,
+    "p95_ms": 135.95214332453907,
+    "depth_slots": 33,
+    "completed_updates": 33,
+    "update_p95_ms": 164.29987332667213,
+    "voxels": 48316,
+    "model_load_s": 1.7877135000017006,
+    "bootstrap_s": 1.029963899985887,
+    "replay_with_drain_s": 6.6766525999992155
+  },
+  "trajectory": {
+    "alignment_mode": "se3",
+    "matched_poses": 197,
+    "input_poses": 199,
+    "max_timestamp_delta_s": 0.02,
+    "association_max_actual_delta_s": 0.007564067840576172,
+    "ate_rmse_m": 0.03215376429778518,
+    "ate_median_m": 0.030615599554617394,
+    "rpe_translation_rmse_m": 0.006141472723659505,
+    "rpe_rotation_rmse_deg": 0.4251076152519203,
+    "rpe_pairs": 196,
+    "rpe_delta": 1,
+    "rpe_delta_unit": "matched_pose_rows",
+    "evaluation_transform": {
+      "scale": 1.0,
+      "R": [
+        [
+          0.09931457801755843,
+          0.6067753763654778,
+          -0.7886445696444797
+        ],
+        [
+          0.9940581692889787,
+          -0.02501380774537379,
+          0.10593708270440665
+        ],
+        [
+          0.04455300958450724,
+          -0.794479673785686,
+          -0.605654255560342
+        ]
+      ],
+      "t": [
+        1.3589767696163522,
+        0.6179318312676083,
+        1.6670161524458553
+      ],
+      "direction": "reference_world = scale * R @ estimate_world + t"
+    },
+    "scale_fitted_for_evaluation": false
+  }
+}
