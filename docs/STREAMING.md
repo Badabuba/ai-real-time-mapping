@@ -43,6 +43,10 @@ python scripts/run_streaming_preview.py
 python scripts/compare_streaming.py RUN_A RUN_B RUN_C --out results/runs/preview_report_01
 ~~~
 
+## Демо та пізніші виміри
+
+Переглядач `scripts/run_live_demo.py` використовує той самий `replay()`. Повторні виміри, повна fr1/xyz, швидше злиття вокселів і вплив інтервалу глибини описані в [A.md](final/A.md). Таблиця вище лишається записом першої серії.
+
 ## Командна робота
 
 [План A/B/C](../PROJECT_PLAN.md) і [довідник для захисту](FINAL_HANDOFF.md) містять актуальні завдання, критерії й протокол передачі результатів.

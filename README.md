@@ -6,6 +6,8 @@
 
 **Експеримент із потоковою обробкою.** [Метод, вимірювання і запуск](docs/STREAMING.md) для TUM fr1/xyz. Окрема RGB-одометрія з фоновим DA3 видала 197 із 199 поз вчасно за подачі 30 Гц. Щільна карта оновлювалась приблизно 5 разів на секунду. Основний pySLAM pipeline залишається offline.
 
+**Демо.** `python scripts/run_live_demo.py` відкриває локальний переглядач: RGB, глибина, траєкторія, кольорова 3D-карта й метрики. [Запуск, виміри та обмеження](docs/final/A.md).
+
 ## Що реалізовано
 
 - **WP1:** DA3 Metric та UniDepth V2 adapters, calibrated intrinsics, deterministic prediction artifacts і depth evaluation.
