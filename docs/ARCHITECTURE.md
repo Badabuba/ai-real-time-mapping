@@ -142,6 +142,18 @@ TSDF або Gaussian representation — розширення. Спочатку �
 - **Offline reference:** детермінований послідовний запуск; використовується для correctness і benchmark.
 - **Streaming target:** SLAM обробляє всі кадри; geometry model — keyframes або async queue; fusion не блокує tracking.
 
+### Реалізований streaming-шлях (грудень 2026)
+
+| Модуль | Роль |
+|---|---|
+| `streaming.py` | `replay(frames, read_gray, adapter, fusion, *, interval, stride, hz, serial, on_row, tracker, on_depth_error)`: вхід за розкладом `hz`, поза щокадру, одна фонова задача глибини без черги. Рядки `frame_id, timestamp_s, reference, inliers, depth_slot, submitted, latency_ms, T_wc` однакові для обох трекерів |
+| `tracking.py` | `Tracker`/`TrackerConfig`/`PRESETS`/`make_tracker`. `baseline` збігається бітово з `streaming.track`; `recovery` додає повтор без seed, ланцюг від попереднього успішного кадра, адаптивну опору та банк ключових кадрів. `make_tracker("legacy")` і `None` повертають `None` = оригінальний `track()` |
+| `fusion/packed.py` | `PackedVoxelFusion`: та сама карта, що й `VoxelFusion`, без циклу Python; додає колір |
+| `live/` | `Session` (observer-и `on_row`/`on_update`, публікація подій у `Hub`), `ColorMapSink` (adapter + fusion для `replay`), `sources.py` (TUM, відео, камера), `server.py` (localhost-only HTTP + SSE), `viewer.html` |
+| `tracking_eval.py` | завантаження TUM, статистика втрат, симуляція, монітор ресурсів. GT читається лише тут і в `Session._save` після завершення |
+
+Контракти: поза — `T_wc`, глибина — метри, затримка відраховується від запланованого часу надходження кадру; кадр без пози не потрапляє в карту й ніколи не отримує попередню позу. Помилка оновлення глибини (`on_depth_error`) не зупиняє трекінг; кадр 0 і помилки трекера підіймаються як винятки.
+
 Слово real-time вживаємо лише разом із hardware, resolution, input FPS і p95 latency. Якщо pipeline обробляє запис повільніше за його тривалість, називаємо його offline. Якщо відстає, але працює інкрементально, — near-real-time із зазначеним lag.
 
 ## 7. Failure states

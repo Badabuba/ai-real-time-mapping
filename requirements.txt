@@ -1,0 +1,5 @@
+# CPU correctness environment: unit tests and synthetic smokes (same set as CI).
+# GPU/model/pySLAM environments are separate: see docs/REPRODUCIBILITY.md and requirements/*.txt.
+-e .[dev,plots,filtering]
+opencv-python-headless==4.11.0.86
+psutil
